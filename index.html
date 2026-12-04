@@ -1,0 +1,959 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7fb">
+  <meta name="description" content="复试原卷学习、模拟考试、分科刷题和错题验收。">
+  <title>复试刷题台</title>
+  <style>:root {
+  color-scheme: light;
+  --bg: #f7f7fb;
+  --paper: #fff;
+  --ink: #1c1930;
+  --muted: #68647b;
+  --border: #e7e5ef;
+  --accent: #563bc7;
+  --accent-dark: #442ba9;
+  --accent-soft: #f0ebff;
+  --green: #167155;
+  --green-soft: #eaf8f1;
+  --red: #ad414d;
+  --red-soft: #fff0f1;
+  --radius: 20px;
+  font: 15px/1.6 "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input { font: inherit; }
+button { color: inherit; cursor: pointer; }
+button:disabled { cursor: default; }
+button, a, input { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, input:focus-visible, label:focus-within { outline: 3px solid #8b74f0; outline-offset: 3px; }
+a { color: var(--accent-dark); }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { line-height: 1.3; }
+[tabindex="-1"]:focus { outline: none; }
+button:disabled:not(.option) { opacity: .5; }
+.layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 100vh; }
+.sidebar { display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; padding: 24px 17px 18px; background: var(--paper); border-right: 1px solid var(--border); }
+.brand { display: flex; text-align: left; align-items: center; gap: 10px; border: 0; background: transparent; padding: 0 5px; white-space: nowrap; }
+.brand strong { display: block; font-size: 16px; letter-spacing: .02em; }
+.brand small { display: block; font-size: 11px; color: var(--muted); margin-top: -1px; }
+.brand-icon { display: grid; place-items: center; width: 40px; height: 40px; background: var(--accent); border-radius: 13px; box-shadow: 0 3px 8px #5135b138; flex: none; }
+.brand-icon i { display: block; width: 17px; height: 20px; border: 1.6px solid white; border-radius: 3.5px; position: relative; transform: rotate(-9deg); }
+.brand-icon i::after { content: ""; position: absolute; width: 8px; height: 2px; background: white; top: 5px; left: 3px; box-shadow: 0 4px white, 0 8px white; border-radius: 2px; }
+.menu { display: grid; gap: 6px; margin-top: 46px; }
+.menu button { border: 0; border-radius: 11px; background: transparent; display: flex; align-items: center; padding: 10px 11px; gap: 10px; text-align: left; white-space: nowrap; color: #57526b; font-size: 14px; }
+.menu button:hover { background: #f6f3fc; }
+.menu button[aria-current="page"] { background: var(--accent-soft); color: var(--accent-dark); font-weight: 750; }
+.nav-icon { line-height: 1; font-size: 20px; width: 21px; text-align: center; color: inherit; }
+.menu-count { margin-left: auto; font-size: 11px; color: var(--red); background: var(--red-soft); min-width: 21px; border-radius: 30px; padding-inline: 4px; text-align: center; }
+.menu-count:empty { display: none; }
+.sidebar-note { margin-top: auto; padding: 14px 5px 0; border-top: 1px solid var(--border); color: var(--muted); font-size: 11px; display: flex; align-items: center; gap: 6px; }
+.workspace { min-width: 0; }
+.topbar { display: flex; align-items: center; justify-content: space-between; min-height: 68px; padding: 0 max(28px, calc((100% - 1120px)/2)); background: #fff; border-bottom: 1px solid var(--border); color: #57526b; font-size: 13px; font-weight: 650; }
+.save-status { display: flex; align-items: center; gap: 7px; border-radius: 24px; background: #f1f7f4; color: #305b49; padding: 5px 11px; font-size: 11px; white-space: nowrap; }
+.save-status[data-failed] { background: var(--red-soft); color: var(--red); }
+.status-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #38a883; }
+.save-status[data-failed] .status-dot { background: var(--red); }
+main { max-width: 1176px; margin: 0 auto; padding: 30px 28px 48px; }
+.skip { position: fixed; z-index: 20; left: 1rem; top: -4rem; background: white; padding: .6rem; border-radius: 8px; }
+.skip:focus { top: 1rem; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid transparent; border-radius: 11px; padding: 10px 15px; min-height: 43px; font-size: 14px; line-height: 1.4; font-weight: 750; text-decoration: none; background: var(--accent); color: #fff; }
+.btn:hover:not(:disabled) { background: var(--accent-dark); }
+.btn-secondary { background: #fff; color: var(--ink); border-color: var(--border); }
+.btn-secondary:hover:not(:disabled), .plain:hover:not(:disabled) { background: #f3efff; }
+.plain { border: 0; color: var(--accent-dark); background: transparent; border-radius: 9px; padding: 7px 9px; font-weight: 750; font-size: 13px; }
+.btn-secondary:hover:not(:disabled) { color: var(--accent-dark); }
+.hero { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0,1fr) minmax(185px,33%); align-items: center; overflow: hidden; min-height: 304px; padding: 38px 42px; border-radius: 25px; color: white; background: radial-gradient(ellipse at 80% 10%, #7652df 2%, transparent 70%), #4c33b4; }
+.hero::before { content: ""; position: absolute; z-index: -1; inset: 0 0 0 28%; background: radial-gradient(#e3d8ff50 .9px, transparent 1.1px) 0 0/16px 16px; mask-image: linear-gradient(90deg, transparent, #000 55%); opacity: .65; pointer-events: none; }
+.hero h1 { font-size: clamp(36px, 4.7vw, 62px); font-weight: 840; letter-spacing: -.055em; }
+.hero p { margin-top: 12px; color: #f1ebff; font-size: 15px; line-height: 1.85; }
+.hero .btn { margin-top: 27px; background: #fff; color: #3b268e; padding: 12px 16px; }
+.hero .btn:hover { background: #e9dfff; }
+.hero-progress { justify-self: center; position: relative; display: grid; place-items: center; width: 178px; aspect-ratio: 1; background: conic-gradient(#d9fca6 calc(var(--progress)*1%), #a791f17d 0); border-radius: 50%; box-shadow: 0 0 0 12px #ffffff13, 0 0 0 25px #ffffff09; transform: rotate(-8deg); }
+.hero-progress .ring-center { display: grid; width: calc(100% - 12px); height: calc(100% - 12px); align-content: center; justify-items: center; border-radius: 50%; background: #6446cc; transform: rotate(8deg); }
+.ring-center strong { font-size: 44px; line-height: 1; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.ring-center strong small { color: #e2d8ff; font-size: 19px; font-weight: 550; letter-spacing: 0; }
+.ring-center > span { margin-top: 7px; color: #f1ebff; font-size: 12px; }
+.dashboard-section { margin-top: 28px; }
+.section-title, .row-between { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.section-title { margin-bottom: 12px; }
+.section-title h2 { font-size: 20px; letter-spacing: -.03em; }
+.section-title p, .muted { color: var(--muted); font-size: 13px; }
+.activity-grid, .subjects-grid, .forms-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 13px; }
+.activity-card, .subject-card, .form-card, .surface { background: var(--paper); border: 1px solid var(--border); border-radius: var(--radius); }
+.activity-card { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; text-align: left; padding: 17px; }
+.activity-card:hover, .subject-card:hover, .form-card:hover { border-color: #baadeb; box-shadow: 0 6px 18px #35246c0b; }
+.activity-card h3 { font-size: 17px; }
+.activity-card p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.activity-meta { padding-top: 10px; border-top: 1px solid var(--border); width: 100%; display: flex; justify-content: space-between; margin-top: auto; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
+.activity-meta b { color: var(--accent-dark); font-size: 15px; }
+.tile-icon { display: grid; place-items: center; min-width: 40px; height: 40px; padding-inline: 5px; border-radius: 12px; font-size: 22px; font-weight: 650; background: var(--accent-soft); color: var(--accent-dark); }
+.tone-teal { background: #e8f8f1; color: #216a57; }
+.tone-rose { background: #fcecf2; color: #943154; }
+.tone-amber { background: #fff1de; color: #865720; }
+.subject-card { display: flex; gap: 9px; align-items: center; text-align: left; padding: 12px 13px; }
+.subject-card .tile-icon { min-width: 32px; height: 32px; border-radius: 10px; font-size: 15px; }
+.subject-card strong { font-size: 14px; display: block; }
+.subject-card small { display: block; color: var(--muted); font-size: 11px; }
+.subject-card .arrow { margin-left: auto; color: var(--accent-dark); flex: none; }
+.page-heading { margin-bottom: 21px; }
+.page-heading h1 { font-size: clamp(29px, 4.5vw, 40px); letter-spacing: -.05em; }
+.page-heading p { margin-top: 5px; color: var(--muted); font-size: 14px; }
+.runner { display: grid; align-items: start; grid-template-columns: minmax(0,1fr) minmax(215px,260px); gap: 15px; }
+.surface { padding: 22px; min-width: 0; }
+.question-card { padding: clamp(17px, 3vw, 28px); }
+.q-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 15px; }
+.pill { display: inline-flex; align-items: center; padding: 4px 9px; background: #f4f3f9; color: #5d5871; border-radius: 40px; font-size: 12px; font-weight: 650; line-height: 1.45; }
+.pill-purple { background: var(--accent-soft); color: var(--accent-dark); }
+.pill-green { background: var(--green-soft); color: var(--green); }
+.pill-red { background: var(--red-soft); color: var(--red); }
+.q-counter { margin-left: auto; color: var(--muted); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.stem { font-size: clamp(18px, 2.1vw, 23px); line-height: 1.65; font-weight: 740; white-space: pre-line; overflow-wrap: anywhere; }
+.options { display: grid; gap: 8px; margin-top: 19px; }
+.option { text-align: left; display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #fff; border: 1px solid #e5e1ef; border-radius: 11px; min-height: 48px; overflow-wrap: anywhere; }
+.option-key { display: grid; place-items: center; width: 29px; height: 29px; border-radius: 8px; background: #f3f2f8; color: #514d66; flex: none; font-size: 13px; font-weight: 750; }
+.option:hover:not(:disabled), .option[aria-pressed="true"] { background: #f6f2ff; border-color: #a48beb; }
+.option[aria-pressed="true"] .option-key { background: var(--accent); color: white; }
+.option.is-correct { background: var(--green-soft); border-color: #9ed6bf; }
+.option.is-correct .option-key { background: var(--green); color: #fff; }
+.option.is-wrong { background: var(--red-soft); border-color: #e6aeba; }
+.option.is-wrong .option-key { background: var(--red); color: #fff; }
+.writing { max-width: 340px; margin-top: 18px; }
+.writing label { display: block; font-weight: 700; margin-bottom: 5px; }
+.writing input { width: 100%; min-height: 45px; border-radius: 10px; border: 1px solid #cfc9e0; padding: 9px 12px; color: var(--ink); background: #fcfbff; }
+.writing .muted { display: block; margin-top: 4px; }
+.validation { margin-top: 8px; color: var(--red); font-size: 13px; }
+.validation:empty { margin-top: 0; }
+.controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 17px; }
+.controls .push { margin-left: auto; }
+.controls-separated { border-top: 1px solid var(--border); padding-top: 15px; }
+.q-help { color: var(--muted); font-size: 12px; margin-top: 10px; }
+.feedback { display: grid; gap: 6px; margin-top: 16px; border-radius: 12px; background: #f6f4fd; padding: 13px 15px; font-size: 14px; overflow-wrap: anywhere; }
+.feedback.is-correct { background: var(--green-soft); }
+.feedback.is-wrong { background: var(--red-soft); }
+.feedback strong { font-size: 15px; }
+.feedback p { white-space: pre-line; }
+.feedback .remark { color: #555068; font-size: 13px; }
+.source-links { font-size: 12px; display: flex; gap: 9px; flex-wrap: wrap; }
+.answer-board { padding: 17px; }
+.answer-board h2 { font-size: 16px; }
+.answer-board .board-meta { min-height: 22px; margin-top: 3px; }
+.answer-board h3 { margin: 13px 0 6px; font-size: 12px; color: var(--muted); }
+.answer-grid { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 5px; }
+.answer-grid button { min-width: 0; min-height: 34px; padding: 2px; border: 1px solid var(--border); border-radius: 7px; background: #fff; color: #59546c; font-size: 12px; font-variant-numeric: tabular-nums; }
+.answer-grid button:hover { border-color: var(--accent); }
+.answer-grid button[data-status="已答"], .answer-grid button[data-status="已看解析"] { background: #eee7ff; color: var(--accent-dark); border-color: #dfd4ff; }
+.answer-grid button[data-status="已学"], .answer-grid button[data-status="正确"] { background: var(--green-soft); color: var(--green); border-color: #c9eadc; }
+.answer-grid button[data-status="做错"] { background: var(--red-soft); color: var(--red); border-color: #f5cfda; }
+.answer-grid button[aria-current="step"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); font-weight: 800; }
+.answer-board .btn { width: 100%; margin-top: 14px; }
+.clock { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 750; color: var(--accent-dark); font-variant-numeric: tabular-nums; background: var(--accent-soft); border-radius: 11px; padding: 7px 11px; }
+.clock[data-urgent] { color: var(--red); background: var(--red-soft); }
+.form-card { display: flex; align-items: flex-start; gap: 9px; position: relative; min-height: 112px; padding: 15px 14px; cursor: pointer; }
+.form-card:has(:checked) { border-color: var(--accent); background: #f9f6ff; box-shadow: inset 0 0 0 1px var(--accent); }
+.form-card input { accent-color: var(--accent); margin-top: 4px; width: 16px; height: 16px; flex: none; }
+.form-card strong { display: block; font-size: 16px; }
+.form-card small { display: block; color: var(--muted); font-size: 12px; margin-top: 3px; }
+.exam-setup { display: grid; gap: 14px; }
+.exam-setup .controls { margin-top: 0; }
+.information { display: flex; flex-wrap: wrap; gap: 6px; }
+.resume-box { margin-bottom: 13px; background: #f4eeff; border: 1px solid #e3d8ff; border-radius: 14px; padding: 12px 14px; }
+.history-section { margin-top: 22px; }
+.list { display: grid; gap: 8px; list-style: none; padding: 0; margin: 0; }
+.list-entry { display: flex; align-items: center; justify-content: space-between; gap: 15px; background: #fff; border-radius: 12px; border: 1px solid var(--border); padding: 10px 13px; }
+.list-entry strong { font-size: 14px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--border); background: #fff; border-radius: 12px; width: max-content; max-width: 100%; }
+.tabs button { border: 0; background: transparent; color: var(--muted); font-size: 13px; border-radius: 8px; padding: 7px 11px; }
+.tabs button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-dark); font-weight: 750; }
+.mistake-top { margin-bottom: 13px; }
+.wrong-list { display: grid; gap: 9px; margin-top: 12px; }
+.wrong-item { padding: 14px 17px; }
+.wrong-item h3 { margin-top: 7px; font-size: 15px; line-height: 1.55; }
+.wrong-item h3, .wrong-item p { overflow-wrap: anywhere; }
+.wrong-item .q-meta { margin-bottom: 0; }
+.wrong-item .controls { margin-top: 9px; }
+.wrong-item details { font-size: 13px; color: var(--muted); margin-top: 8px; }
+summary { cursor: pointer; color: var(--accent-dark); font-weight: 700; }
+.empty { text-align: center; padding: 39px 20px; }
+.empty strong { font-size: 18px; }
+.empty p { margin-top: 10px; }
+.result-overview { display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: center; }
+.score { display: grid; justify-items: center; align-content: center; width: 108px; aspect-ratio: 1; border-radius: 21px; background: var(--accent-soft); color: var(--accent-dark); }
+.score strong { font-size: 39px; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.score span { font-size: 12px; }
+.result-overview .controls { margin-top: 10px; }
+.subject-results { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.review { margin-top: 16px; }
+.solution { padding: 13px 16px; }
+.solution summary { color: var(--ink); line-height: 1.55; font-weight: 650; }
+.solution .answer-options { padding-left: 22px; margin: 8px 0 0; font-size: 13px; }
+.solution .answer-options .correct { color: var(--green); font-weight: 750; }
+.solution p { overflow-wrap: anywhere; }
+.solution .pill { margin-right: 6px; }
+.solution[open] .feedback { margin-top: 9px; }
+dialog { width: min(430px, calc(100% - 30px)); border: 1px solid var(--border); border-radius: 16px; padding: 22px; color: var(--ink); box-shadow: 0 20px 70px #220d6c44; }
+dialog::backdrop { background: #1e173e75; }
+dialog p { margin-top: 7px; color: var(--muted); }
+dialog .controls { justify-content: flex-end; }
+#print-sheet { display: none; }
+@media (max-width: 980px) {
+  .layout { grid-template-columns: 172px minmax(0,1fr); }
+  .sidebar { padding-inline: 11px; }
+  .runner { grid-template-columns: minmax(0,1fr) minmax(178px,206px); gap: 10px; }
+  .answer-board { padding: 13px; }
+  .hero { padding: 30px 26px; min-height: 265px; }
+  .hero-progress { width: 141px; }
+  .ring-center strong { font-size: 37px; }
+}
+@media (max-width: 730px) {
+  .layout { display: block; }
+  .sidebar { z-index: 2; height: auto; padding: 11px 12px 0; border: 0; border-bottom: 1px solid var(--border); }
+  .brand-icon { width: 31px; height: 31px; border-radius: 10px; }
+  .brand-icon i { scale: .84; }
+  .brand small, .sidebar-note { display: none; }
+  .menu { margin-top: 8px; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 3px; margin-bottom: 5px; }
+  .menu button { justify-content: center; padding: 6px 1px; font-size: 12px; gap: 3px; }
+  .nav-icon { display: none; }
+  .menu-count { margin-left: 2px; min-width: 16px; }
+  .topbar { min-height: 40px; padding-inline: 13px; }
+  main { padding: 14px 12px 27px; }
+  .hero { min-height: 221px; grid-template-columns: minmax(0,1fr) minmax(110px,28%); padding: 19px; }
+  .hero-progress { width: 95px; box-shadow: 0 0 0 7px #ffffff13, 0 0 0 14px #ffffff09; }
+  .hero-progress .ring-center { width: calc(100% - 7px); height: calc(100% - 7px); }
+  .ring-center strong { font-size: 26px; }
+  .ring-center strong small { font-size: 13px; }
+  .ring-center > span { margin-top: 2px; font-size: 10px; }
+  .hero p { font-size: 13px; margin-top: 7px; }
+  .hero .btn { margin-top: 13px; }
+  .activity-grid, .subjects-grid, .forms-grid { gap: 7px; }
+  .activity-card { padding: 10px; gap: 6px; }
+  .activity-card .tile-icon { min-width: 32px; height: 32px; font-size: 18px; }
+  .activity-card h3 { font-size: 15px; }
+  .activity-card p, .activity-meta { font-size: 11px; }
+  .subject-card { padding: 8px; gap: 5px; }
+  .subject-card .arrow { display: none; }
+  .subject-card strong { font-size: 13px; }
+  .subject-card .tile-icon { min-width: 25px; height: 27px; font-size: 12px; }
+  .runner { grid-template-columns: 1fr; }
+  .answer-grid { grid-template-columns: repeat(9,minmax(0,1fr)); }
+  .q-meta { margin-bottom: 9px; }
+  .form-card { padding: 10px 7px; gap: 3px; min-height: 92px; }
+  .form-card strong { font-size: 14px; }
+  .form-card small { font-size: 11px; }
+  .surface { padding: 15px; }
+  .question-card { padding: 15px; }
+  .result-overview { gap: 12px; }
+  .score { width: 72px; border-radius: 14px; }
+  .score strong { font-size: 29px; }
+}
+@media (max-width: 390px) {
+  .hero { grid-template-columns: minmax(0,1fr) 89px; padding: 15px; }
+  .hero h1 { font-size: 30px; }
+  .hero-progress { width: 77px; }
+  .ring-center strong { font-size: 21px; }
+  .subjects-grid { grid-template-columns: 1fr; }
+  .activity-card h3 { font-size: 14px; }
+  .controls .push { margin-left: 0; }
+}
+@media print {
+  @page { margin: 14mm; }
+  :root { background: #fff; color: #000; font-size: 10pt; }
+  #print-sheet { display: block; }
+  .layout, .skip, dialog { display: none !important; }
+  .print-question { break-inside: avoid; margin-bottom: 10px; }
+  .print-question p { white-space: pre-line; }
+  .print-section { margin-block: 14px 6px; }
+  .print-table { width: 100%; border-collapse: collapse; }
+  .print-table th, .print-table td { text-align: left; border: 1px solid #aaa; padding: 4px; }
+  .print-table tr { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+  <a class="skip" href="#main">跳到主要内容</a>
+  <div class="layout">
+    <aside class="sidebar" aria-label="侧边栏">
+      <button class="brand" data-nav="home" aria-label="复试刷题台首页">
+        <span class="brand-icon" aria-hidden="true"><i></i></span>
+        <span><strong>复试刷题台</strong><small>学习与模拟考试</small></span>
+      </button>
+      <nav class="menu" aria-label="主要导航">
+        <button data-nav="home"><span class="nav-icon" aria-hidden="true">▦</span>学习台</button>
+        <button data-nav="study"><span class="nav-icon" aria-hidden="true">▤</span>原卷学习</button>
+        <button data-nav="exam"><span class="nav-icon" aria-hidden="true">◷</span>模拟考试</button>
+        <button data-nav="wrong"><span class="nav-icon" aria-hidden="true">↺</span>错题库 <span class="menu-count" id="wrong-count"></span></button>
+      </nav>
+      <div class="sidebar-note"><span class="status-dot"></span><span id="side-save-status">进度保存在当前浏览器</span></div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <div id="breadcrumb">学习台</div>
+        <span class="save-status" id="save-status"><span class="status-dot"></span><span id="save-status-label">本机保存</span></span>
+      </header>
+      <main id="main" tabindex="-1"></main>
+    </div>
+  </div>
+  <dialog id="confirmation" aria-labelledby="dialog-title"></dialog>
+  <div id="print-sheet"></div>
+  <noscript><p>请启用 JavaScript 后使用刷题台。</p></noscript>
+  <script id="question-bank" type="application/json">[{"id":"o-l01","subject":"logic","topic":"集合关系","type":"choice","stem":"教授给学生讲课：许多系统是可观测的，但黑箱却不可观测。有四个学生作出下列四个判断，哪个正确？","options":["黑箱不是系统","黑箱是系统","有的系统不是黑箱","有的系统是黑箱"],"answers":[2],"explanation":"取一个可观测的系统。因为黑箱都不可观测，这个可观测的系统一定不是黑箱，所以有的系统不是黑箱。题干没有交代其余系统与黑箱的关系。"},{"id":"o-l02","subject":"logic","topic":"解释与推论","type":"choice","stem":"我国酸雨主要出现于长江以南，北方只有少量分布，这是因为北方常有沙尘天气，沙尘与当地土壤都偏碱性。由此可以推出哪项？","options":["长江以北酸性污染物排放较少","长江以南碱性土壤较少","沙尘天气可有效降低酸雨出现的几率","有酸雨地区出现沙尘天气的几率较小"],"answers":[2],"explanation":"按题干给出的解释，偏碱性沙尘是使酸雨较少出现的因素，因此选 C。题干没有比较南北的污染物排放或土壤组成，也无法仅凭这个因果方向判断酸雨地区的沙尘频率。"},{"id":"o-l03","subject":"logic","topic":"集合计数","type":"choice","stem":"某家庭有 6 个孩子，一半是女孩。其中 5 个孩子有雀斑，4 个孩子有卷发。以下哪项可能成立？","options":["两个男孩有卷发但没有雀斑","三个有雀斑的女孩都没有卷发","两个有雀斑的男孩都没有卷发","三个有卷发的男孩只有一个有雀斑"],"answers":[2],"explanation":"全家只有 1 个孩子没有雀斑，A、D 都至少需要 2 个。只有 2 个孩子没有卷发，B 却需要 3 个。让 2 个不卷发的孩子都是有雀斑的男孩，其余 4 个孩子均有卷发，其中 3 个有雀斑，就能满足 C。"},{"id":"o-l04","subject":"logic","topic":"充分与必要条件","type":"choice","stem":"如果天气晴朗，小刘就去郊游；如果单位有急事，小刘就不去郊游；如果今天不是星期六，小刘就不去郊游；如果老婆不与他同去，小刘就不去郊游。以上说法正确。如果小刘去郊游，则不能判定下列哪项正确？","options":["老婆与小刘同去郊游","天气晴朗","小刘单位没有急事","今天是星期六"],"answers":[1],"explanation":"对后三个条件分别作逆否推理：既然去郊游，单位就没有急事、当天是星期六、老婆同去。第一个条件只说晴朗就去，晴朗是去郊游的充分条件。阴天也可能去，因此不能由去郊游推回天气晴朗。"},{"id":"o-l05","subject":"logic","topic":"逆否推理","type":"choice","stem":"如果某人是杀人犯，那么案发时他在现场。由此可知哪项？","options":["张三案发时在现场，所以张三是杀人犯","李四不是杀人犯，所以李四案发时不在现场","王五案发时不在现场，所以王五不是杀人犯","赵六不在案发现场，所以赵六是杀人犯"],"answers":[2],"explanation":"按本题设定，在场是成为杀人犯的必要条件。不在场就不满足必要条件，据此可判定王五不是。A 把在场当作充分条件，B 则把原条件的前件否定后直接否定后件，这两种推法都无效。"},{"id":"o-l06","subject":"logic","topic":"特称与全称","type":"choice","stem":"小李是四川人，他喜欢吃酸泡菜；小王也是四川人，他也喜欢吃酸泡菜；小陈是四川人，他也喜欢吃酸泡菜。我所认识的四川人都喜欢吃酸泡菜。因此可以推出哪项？","options":["所有四川人都喜欢吃酸泡菜","有的四川人喜欢吃酸泡菜","并非所有四川人都喜欢吃酸泡菜","并非有的四川人喜欢吃酸泡菜"],"answers":[1],"explanation":"小李等任何一人都足以证明至少有一位四川人喜欢吃酸泡菜。题干没有提供自己认识的人之外的情况，所以既无法判定全都喜欢，也无法判定有人不喜欢。"},{"id":"o-l07","subject":"logic","topic":"真假推理","type":"choice","stem":"一个办公室内包括小李在内有 10 人。有关这 10 人的三个说法只有一个是真的：\n（1）有人会使用五笔打字。\n（2）有人不会使用五笔打字。\n（3）小李会使用五笔打字。\n以下哪项为真？","options":["10 人都会使用五笔打字","10 人都不会使用五笔打字","只有一人不会使用五笔打字","只有一人会使用五笔打字"],"answers":[1],"explanation":"如果（3）真，（1）也一定真，与只有一个为真矛盾。所以小李不会使用五笔，（2）为真。于是（1）必须为假，说明 10 人都不会。"},{"id":"o-l08","subject":"logic","topic":"集合关系","type":"choice","stem":"一些投资者热衷乘船游玩。所有的商人都支持沿海工业的发展。所有热衷乘船游玩的人都反对沿海工业的发展。由此可知哪项？","options":["有一些投资者是商人","商人不热衷乘船游玩","一些商人热衷乘船游玩","一些投资者支持沿海工业的发展"],"answers":[1],"explanation":"商人都支持，热衷乘船游玩的人都反对。按题意，支持与反对互斥，两个群体就没有交集，所以商人不热衷乘船游玩。题干只说明部分投资者热衷乘船游玩，对其他投资者未作说明。"},{"id":"o-l09","subject":"logic","topic":"条件匹配","type":"choice","stem":"旅行社为三位旅客预订了飞机票。这三位旅客是荷兰人比尔、加拿大人伯托和英国人丹皮。他们三人一个去荷兰、一个去加拿大、一个去英国。据悉比尔不打算去荷兰，丹皮不打算去英国，伯托既不去加拿大也不去英国。从上述题干中推出以下哪项最恰当？","options":["伯托去荷兰，丹皮去英国，比尔去加拿大","伯托去荷兰，丹皮去加拿大，比尔去英国","伯托去英国，丹皮去荷兰，比尔去加拿大","伯托去加拿大，丹皮去英国，比尔去荷兰"],"answers":[1],"explanation":"伯托排除了加拿大和英国，只能去荷兰。丹皮不能去英国，荷兰也已有伯托，所以丹皮去加拿大。剩下的比尔去英国，符合他不去荷兰的条件。"},{"id":"o-l10","subject":"logic","topic":"集合关系","type":"choice","stem":"某公司所有销售人员都是男性，所有文秘都是女性，所有已婚者都是文秘，公司总经理没有结婚。由此可知哪项？","options":["总经理是男性","已婚者中有男性","女员工中可能有未婚的","销售人员中有的已经结婚"],"answers":[2],"explanation":"已婚者都是文秘，文秘都是女性，所以已婚者都是女性。这个条件允许未婚女性存在，例如总经理可以是未婚女性，同时满足所有已知条件。B 与 D 都会推出存在已婚男性，A 则无法由题干确定。"},{"id":"o-l11","subject":"logic","topic":"论证加强","type":"choice","stem":"有研究人员声称找到了一种全新的控制糖尿病人血糖浓度的方法，这种新疗法的关键就是咖啡因。他们对患有糖尿病的小鼠进行了试验：摄入咖啡因的小鼠对血糖浓度的控制能力比没有摄入咖啡因的小鼠更好。研究人员据此认为，以往通过注射胰岛素控制糖尿病人血糖浓度的方法在未来也可以被摄入咖啡因替代。以下哪项如果为真，最能支持上述结论？","options":["上述研究成果被发表在全球顶尖的医学期刊上","每天注射胰岛素对于糖尿病患者来说比较麻烦","研究证明咖啡因可以降低直肠癌和黑色素瘤的发病风险","小鼠和人类体内的肾细胞吸收咖啡因会促进胰岛素的产生"],"answers":[3],"explanation":"推论最欠缺的是从小鼠到人类的证据。D 如果为真，就提供了两者可能共享的一条影响胰岛素的途径，因此最能加强论证。刊物名气、注射麻烦和其他疾病的风险都没有补上这条证据链。","note":"本题比较假设条件对论证的支持程度。选项中的医学说法属于题目设定。"},{"id":"o-m01","subject":"math","topic":"百分比与比值","type":"ratio","stem":"小张在 2022 年的收入比 2021 年高 20%，那么 2022 年收入与 2021 年收入之比是多少？","answers":["6:5"],"explanation":"以 2021 年收入为 100 份，2022 年就是 120 份。按题目要求的顺序写 120∶100，约成最简整数比 6∶5。"},{"id":"o-m02","subject":"math","topic":"最小公倍数","type":"number","stem":"在一座无线电塔上，红灯每 6 秒闪一次，蓝灯每 10 秒闪一次。如果现在两灯同时闪烁，那么多少秒后两灯将再次同时闪烁？","answers":["30"],"explanation":"再次同闪的时刻必须是 6 和 10 的公倍数。6＝2×3，10＝2×5，最小公倍数为 2×3×5＝30，所以 30 秒后首次同闪。","unit":"秒"},{"id":"o-m03","subject":"math","topic":"大数与百分比","type":"number","stem":"一万亿的百分之一是多少？请用阿拉伯数字写出。","answers":["10000000000"],"explanation":"一万亿是 1,000,000,000,000，百分之一就是除以 100，得到 10,000,000,000，即一百亿。"},{"id":"o-m04","subject":"math","topic":"比例应用","type":"number","stem":"根据题给数据，要生产年产值 100 亿元的芯片，约需投入价值 800 亿元的设备。已知我国 2023 年进口芯片金额约 25,000 亿元。如果到 2035 年把这部分进口芯片的一半换成国内供应，在价格、总需求和投产比不变的情况下，需要加购约多少亿元的设备？","answers":["100000"],"explanation":"先求要替代的进口额，25,000÷2＝12,500 亿元。设备投入是年产值的 800÷100＝8 倍，因此需加购设备 12,500×8＝100,000 亿元。","unit":"亿元"},{"id":"o-m05","subject":"math","topic":"加权平均","type":"number","stem":"一个单位有 20 个男性、30 个女性，男性的平均年龄是 30 岁，女性的平均年龄是 25 岁。整个单位的平均年龄是多少岁？","answers":["27"],"explanation":"分别还原两组的年龄总和，再除以总人数，得到（20×30＋30×25）÷（20＋30）＝1,350÷50＝27 岁。两组人数不同，应按人数加权。","unit":"岁"},{"id":"o-m06","subject":"math","topic":"进一法","type":"number","stem":"做窗帘的布售价为每米 8 元，而且只能按整数米购买。每个窗帘需 1.6 米布。如果布只能买一次，制作三个窗帘的布总共需要多少钱（元）？","answers":["40"],"explanation":"三个窗帘一共需 1.6×3＝4.8 米。合计后向上取整，买 5 米足够，费用为 5×8＝40 元。","unit":"元"},{"id":"o-m07","subject":"math","topic":"容斥原理","type":"number","stem":"一家宠物店有 60 名顾客，这些顾客可能养猫、养狗，或者两种都养。已知养猫的顾客有 40 人，养狗的顾客有 45 人，则既养猫又养狗的顾客有多少人？","answers":["25"],"explanation":"题干列出的三类覆盖这 60 名顾客，因此养猫或养狗的并集有 60 人。相加得到 40＋45＝85，其中两种都养的每人被数了两次，所以交集人数为 85－60＝25。","unit":"人"},{"id":"o-m08","subject":"math","topic":"算术平均","type":"number","stem":"一家公司上半年各月的销售额分别为 500 万、600 万、700 万、800 万、900 万、1,000 万。该公司上半年的平均月销售额是多少万元？","answers":["750"],"explanation":"六个月销售额合计 4,500 万元，除以 6 得 750 万元。也可以把首尾配对求平均，因为每月金额构成等差数列，首尾均值为（500＋1,000）÷2＝750。","unit":"万元"},{"id":"o-m09","subject":"math","topic":"倍数关系","type":"number","stem":"某部门共 36 人。某次考试中，员工测评结果可能为合格或不合格，合格人数是不合格人数的 5 倍。合格人数是多少？","answers":["30"],"explanation":"把不合格人数看作 1 份，合格人数就是 5 份，共 6 份。每份有 36÷6＝6 人，合格人数为 5×6＝30 人。","unit":"人"},{"id":"o-h01","subject":"history","topic":"晚清军政与洋务","type":"choice","stem":"湘军最早的创始者是谁？与太平军作战、镇压太平天国、创办洋务事业的是谁？","options":["左宗棠、李鸿章","曾国藩、李鸿章","张之洞、左宗棠","曾国藩、左宗棠"],"answers":[1,3],"explanation":"湘军的创立通常归于曾国藩。第二问同时符合李鸿章和左宗棠：李鸿章率淮军与太平军作战，并参与创办江南制造总局。左宗棠也曾率军与太平军作战，并创办福州船政局。","note":"原卷将两问合成一道选择题。第二问条件不足以区分李鸿章和左宗棠，本题选 B 或 D 均判对。","sources":[{"label":"湖南省文史研究馆 · 曾国藩、左宗棠、胡林翼","url":"https://css.hunan.gov.cn/css/tslm/hxws/gywc/201609/t20160905_3253829.html"},{"label":"西北政法大学图书馆 ·《李鸿章全集》","url":"https://libm.nwupl.edu.cn/bookInfo_0100003300.html"},{"label":"上海市档案馆 · 江南机器制造局档案","url":"https://www.shda.gov.cn/dawh/zdjq/202603/t20260311_76472.html"}]},{"id":"o-h02","subject":"history","topic":"辛亥革命与北洋","type":"choice","stem":"袁世凯窃取辛亥革命的果实后，统治中国的主要是哪个集团？","options":["晚清政府","北洋军阀","国民党","共产党"],"answers":[1],"explanation":"民国初年，袁世凯凭借北洋军掌权，形成北洋军阀主导的政治局面。袁世凯死后，北洋军阀进一步分化，仍在一段时期内主导北京政权。","sources":[{"label":"教育部 · 义务教育历史课程标准","url":"https://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220420582345700037.pdf#page=26"}]},{"id":"o-h03","subject":"history","topic":"鸦片战争","type":"choice","stem":"中国近代史的起点是什么？","options":["虎门销烟","鸦片战争","洋务运动","中华民国建立"],"answers":[1],"explanation":"按通行的中国近代史分期，1840 年第一次鸦片战争爆发是开端。战后签订的《南京条约》等不平等条约，使中国开始沦为半殖民地半封建社会。虎门销烟发生在 1839 年。","sources":[{"label":"教育部 · 高中历史课程标准","url":"https://www.moe.gov.cn/s78/A07/zcs_ztzl/2017_zt06/17zt06_bznr/bznr_zzggkdg/202008/P020200821550047367802.pdf#page=19"}]},{"id":"o-h04","subject":"history","topic":"抗美援朝","type":"choice","stem":"2020 年是中国人民志愿军抗美援朝出国作战 70 周年。以下哪场战事发生在抗美援朝战争期间？","options":["平型关大捷","百团大战","上甘岭战役","仁川登陆战"],"answers":[2],"explanation":"上甘岭战役发生在 1952 年，属于抗美援朝战争。平型关大捷和百团大战属于抗日战争。仁川登陆发生于 1950 年 9 月 15 日，早于中国人民志愿军于 10 月 19 日入朝。","note":"区分朝鲜战争的整体时段与中国人民志愿军参加抗美援朝战争的时段。","sources":[{"label":"外交部 · 新中国外交历史回顾","url":"https://www.fmprc.gov.cn/web/ziliao_674904/wjs_674919/2159_674923/200011/t20001107_7950018.shtml"},{"label":"国家发展改革委 · 抗美援朝精神","url":"https://www.ndrc.gov.cn/fggz/fgjh/djzc/202105/t20210514_1279881_ext.html"}]},{"id":"o-h05","subject":"history","topic":"新文化运动","type":"choice","stem":"在一次历史研究性学习活动中，同学们搜集了某一时期陈独秀、李大钊、胡适、鲁迅等人的资料和文章。你认为这一学习活动的主题应是什么？","options":["“自强”“求富”","“实业救国”","“三民主义”","“民主”和“科学”"],"answers":[3],"explanation":"这四人都是新文化运动的代表人物。新文化运动前期提倡民主与科学。自强、求富是洋务运动的常见口号，三民主义与孙中山领导的民主革命密切相关。","sources":[{"label":"教育部 · 义务教育历史课程标准","url":"https://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220420582345700037.pdf#page=26"},{"label":"湖南省政府 · 五四运动：伟大的历史转折点","url":"https://swt.hunan.gov.cn/hnswt/jiguanjianshe/200905/t20090508_3363099.html"}]},{"id":"o-h06","subject":"history","topic":"马克思主义传播","type":"choice","stem":"马克思主义是中国共产党的行动指南。马克思主义成为近代中国新思潮的主流始于何时？","options":["新文化运动前期","十月革命爆发后","五四运动后","中国共产党成立后"],"answers":[2],"explanation":"十月革命推动了马克思主义在中国的传播。1919 年五四运动之后，研究和宣传马克思主义及科学社会主义的活动广泛展开，并逐渐成为先进思想界的主流。本题问的是成为主流的时间，所以选 C。","sources":[{"label":"中国共产党简史 · 五四运动和马克思主义的传播","url":"https://www.hbsjcj.gov.cn/sitesources/hbsjcj/page_pc/ztzl/dsxxjyzt/bnds/articlea998c6d7d6fd41689756221beefcfcbf.html"}]},{"id":"a-l01","subject":"logic","topic":"集合关系","type":"choice","stem":"某馆有的馆藏已完成数字化。该馆所有未编目的物件都未完成数字化。根据这两条信息，以下哪项必然成立？","options":["所有已编目的物件都已完成数字化","有的馆藏尚未编目","有的馆藏已经编目","所有馆藏都已经编目"],"answers":[2],"explanation":"未编目就未完成数字化，等价于完成数字化就已编目。选取一件已完成数字化的馆藏，这件馆藏必已编目。这个推理只证明了“有的”。"},{"id":"a-l02","subject":"logic","topic":"解释与推论","type":"choice","stem":"某园区在步道两侧增设遮阳棚。实地测量发现，夏季午后棚内外的空气温度接近，但多数行人经过棚下时感觉没那么晒。哪项最能解释这一现象？","options":["遮阳棚减少了人体受到的太阳直射","园区下午的游客数量比清晨多","步道上同样设有座椅和指路牌","部分行人只在园区短暂停留"],"answers":[0],"explanation":"人受到的太阳辐射减少，即便周围空气温度接近，也会觉得没那么晒。其他选项没有连上遮阳棚和体感之间的因果关系。"},{"id":"a-l03","subject":"logic","topic":"集合计数","type":"choice","stem":"八名队员中，七人会游泳，五人会骑行。以下哪种情况可能发生？","options":["两名队员既不会游泳也不会骑行","只有三名队员两项都会","六名队员两项都会","恰好三名会游泳的队员不会骑行"],"answers":[3],"explanation":"只有一人不会游泳，五名会骑行的人中至少四人会游泳，最多五人两项都会。如果恰有四人两项都会，七名会游泳的人中就有三人不会骑行。"},{"id":"a-l04","subject":"logic","topic":"充分与必要条件","type":"choice","stem":"如果单位安排了集体观影，小吴就会出席。小吴只在周末、手中有票且当天不值班时才会出席。已知小吴出席了，哪项无法据此确定？","options":["当天是周末","单位安排了集体观影","小吴有票","小吴当天不值班"],"answers":[1],"explanation":"“只在……才……”列出出席所需的三个条件，所以只要出席，三个条件都满足。集体观影是出席的充分条件，出席本身无法证明集体观影由单位安排。"},{"id":"a-l05","subject":"logic","topic":"逆否推理","type":"choice","stem":"规定：凡进入决赛的作品都必须通过资格复核。根据规定，下面哪项必然正确？","options":["通过资格复核的作品都能进入决赛","未进入决赛的作品都未通过资格复核","未通过资格复核的作品不能进入决赛","进入决赛只由资格复核的结果决定"],"answers":[2],"explanation":"“进入决赛 → 通过复核”的逆否命题是“未通过复核 → 未进入决赛”。通过复核以后仍可能因其他原因落选。"},{"id":"a-l06","subject":"logic","topic":"特称与全称","type":"choice","stem":"在一个专门采访第一次参赛选手的活动里，接受采访的十二名选手都完成了比赛。据此，哪项可以确定？","options":["所有参赛选手都完成了比赛","所有第一次参赛的选手都接受了采访","有第一次参赛的选手没有完成比赛","至少有一名第一次参赛的选手完成了比赛"],"answers":[3],"explanation":"十二名实际接受采访并完赛的新人足以证明存在这样的选手。要对所有新人下结论，还要了解其余新人。"},{"id":"a-l07","subject":"logic","topic":"真假推理","type":"choice","stem":"关于某班八名学生参加活动的情况，下面三句话恰好一句为真。① 有人缺席。② 有人到场。③ 小赵缺席。已知小赵是该班八名学生之一，以下哪项必然为真？","options":["八名学生均未到场","八名学生均已到场","只有小赵一人缺席","只有小赵一人到场"],"answers":[1],"explanation":"如果有人到场又有人缺席，①②就同时为真。如果全体缺席，①③为真。只有全体到场时，①③为假且②为真。"},{"id":"a-l08","subject":"logic","topic":"集合关系","type":"choice","stem":"所有设备维修员都持有操作证。所有短期访客都没有操作证。有些短期访客参加了参观活动。由此能推出什么？","options":["参加参观活动的人都没有操作证","设备维修员都参加了参观活动","有些短期访客是设备维修员","没有短期访客是设备维修员"],"answers":[3],"explanation":"设备维修员必须持证，短期访客全部不持证，这两个集合因此没有交集。参观活动还可以有其他人参加。"},{"id":"a-l09","subject":"logic","topic":"条件匹配","type":"choice","stem":"甲、乙、丙各领一份资料，三份资料分别是地图、手册和名录。甲不领名录。如果乙不领地图，丙就领手册。已知丙没有领手册。三人的分配是？","options":["甲领手册，乙领地图，丙领名录","甲领名录，乙领地图，丙领手册","甲领地图，乙领名录，丙领手册","甲领手册，乙领名录，丙领地图"],"answers":[0],"explanation":"由“乙不领地图 → 丙领手册”，结合丙没领手册，可推出乙领地图。剩下手册和名录，甲不领名录，所以甲领手册、丙领名录。"},{"id":"a-l10","subject":"logic","topic":"集合关系","type":"choice","stem":"所有室内展品都配有说明牌，所有陶器都是室内展品。已知展品甲配有说明牌。以下哪项必然正确？","options":["展品甲一定是陶器","展品甲一定是室内展品","所有陶器都配有说明牌","配有说明牌的展品一定是陶器"],"answers":[2],"explanation":"顺着题干连接条件：陶器 → 室内展品 → 配有说明牌。展品甲满足最后一个条件，无法反向推出它属于前面的集合。"},{"id":"a-l11","subject":"logic","topic":"论证加强","type":"choice","stem":"某校在两个班试用新的词汇练习法。月底测验中，使用新方法的班级记住的词汇更多。教研组认为，新方法提高了学生的词汇记忆效果。哪项如果为真，最能支持这一结论？","options":["使用新方法的班级原本英语成绩更高","另一轮试验随机分组，两组练习时长和词表相同，一周后用新方法的一组记住了更多词汇","新方法得到了多名教师的推荐","使用新方法的班级在课外增加了复习时间"],"answers":[1],"explanation":"随机分组和相同的时长、词表降低了基础水平、学习时间等因素的干扰。一周后的结果直接支持新方法改善记忆效果。"},{"id":"a-m01","subject":"math","topic":"百分比与比值","type":"ratio","stem":"某店今年一季度的销量比去年同期减少了 15%。今年与去年同期的销量之比是多少？","answers":["17:20"],"explanation":"把去年同期销量当作 100 份，今年是 100 − 15 = 85 份。今年比去年为 85∶100，约成 17∶20。"},{"id":"a-m02","subject":"math","topic":"最小公倍数","type":"number","stem":"两个监测器分别每 8 秒和每 12 秒记录一次。两者刚刚同时记录，多少秒后会再次同时记录？（填秒数）","answers":["24"],"explanation":"找 8 和 12 最小的正公倍数。8 的倍数 8、16、24 中，24 第一个能被 12 整除。","unit":"秒"},{"id":"a-m03","subject":"math","topic":"大数与百分比","type":"number","stem":"2.4 亿的 5% 是多少？请用阿拉伯数字填出完整数值。","answers":["12000000"],"explanation":"2.4 亿写成 240,000,000，5% 等于 0.05。相乘得到 12,000,000。"},{"id":"a-m04","subject":"math","topic":"比例应用","type":"number","stem":"一条包装线每年可包装 6 万件产品，对应设备投入为 18 万元。假设产能与设备投入成正比，一座仓库计划自行包装每年 42 万件任务的 40%，需要投入多少万元？","answers":["50.4"],"explanation":"目标产能是 42 × 40% = 16.8 万件。每 1 万件年产能投入 18 ÷ 6 = 3 万元，所以需要 16.8 × 3 = 50.4 万元。","unit":"万元"},{"id":"a-m05","subject":"math","topic":"加权平均","type":"number","stem":"某课程甲组有 18 人，平均 80 分。乙组有 12 人，平均 90 分。两个组共 30 人的平均分是多少？","answers":["84"],"explanation":"先算两组总分，再除以总人数。（18 × 80 + 12 × 90）÷（18 + 12）= 84 分。","unit":"分"},{"id":"a-m06","subject":"math","topic":"进一法","type":"number","stem":"做一面展旗需要 1.35 米布，共做四面。布可以一次买齐后再裁，只按整米出售，每米 12 元。最少需要花多少钱？（填元数）","answers":["72"],"explanation":"布料总长需要 1.35 × 4 = 5.4 米。可从同一整段布中裁出四块，因此只对总长度进一，买 6 米共花 72 元。","unit":"元"},{"id":"a-m07","subject":"math","topic":"容斥原理","type":"number","stem":"54 名营员每人至少选了绘画和摄影中的一项。选绘画的有 31 人，选摄影的有 34 人。两项都选的有多少人？","answers":["11"],"explanation":"31 + 34 = 65，里面两项都选的人被数了两遍。减掉实际总人数 54，得到 11 人。","unit":"人"},{"id":"a-m08","subject":"math","topic":"算术平均","type":"number","stem":"仓库周一到周五分别发出 72、88、76、94、70 件货。五天平均每天发出多少件？","answers":["80"],"explanation":"五天合计 400 件，再除以 5 天，得到 80 件。","unit":"件"},{"id":"a-m09","subject":"math","topic":"倍数关系","type":"number","stem":"志愿活动把 56 名志愿者分在甲、乙两组，甲组人数是乙组的 3 倍。甲组有多少人？","answers":["42"],"explanation":"乙组是 1 份，甲组是 3 份。总人数对应 4 份，每份 56 ÷ 4 = 14 人，甲组为 42 人。","unit":"人"},{"id":"a-h01","subject":"history","topic":"晚清军政与洋务","type":"choice","stem":"1861 年在安庆创办内军械所、为湘军制造武器的人是谁？","options":["张之洞","左宗棠","袁世凯","曾国藩"],"answers":[3],"explanation":"曾国藩于 1861 年在安庆创办内军械所。把“安庆内军械所”和“曾国藩”对应起来，这是洋务派兴办早期军事工业的例子。","source":{"label":"南京市地方志工作办公室","url":"https://dfz.nanjing.gov.cn/gzdt/202607/t20260717_5878683.html"}},{"id":"a-h02","subject":"history","topic":"辛亥革命与北洋","type":"choice","stem":"辛亥革命后，孙中山于 1912 年元旦在哪座城市就任中华民国临时大总统？","options":["武昌","南京","北京","广州"],"answers":[1],"explanation":"武昌是 1911 年起义爆发地。孙中山于 1912 年 1 月 1 日在南京就任临时大总统。","source":{"label":"全国政协辛亥革命专题","url":"https://www.cppcc.gov.cn/zxww/xinhai100/sunzhongshan/index.shtml"}},{"id":"a-h03","subject":"history","topic":"鸦片战争","type":"choice","stem":"1842 年，第一次鸦片战争结束时，清政府被迫与英国签订的是哪一条约？","options":["《南京条约》","《北京条约》","《马关条约》","《辛丑条约》"],"answers":[0],"explanation":"第一次鸦片战争以 1842 年签订《南京条约》告终。《北京条约》与第二次鸦片战争有关，可结合战争的先后次序记忆。","source":{"label":"外交部驻香港公署《近代外交史》","url":"https://quiz.hk.ocmfa.gov.cn/chn/dyjjs/ckzl/jxdwj/200611/t20061117_7418813.htm"}},{"id":"a-h04","subject":"history","topic":"抗美援朝","type":"choice","stem":"与抗美援朝战争相关的《朝鲜停战协定》于哪一年签署？","options":["1949 年","1950 年","1953 年","1955 年"],"answers":[2],"explanation":"1950 年中国人民志愿军入朝作战。1953 年 7 月 27 日，朝鲜战争双方在板门店签署停战协定。","source":{"label":"国防部抗美援朝史料","url":"https://www.mod.gov.cn/gfbw/jmsd/4873089.html"}},{"id":"a-h05","subject":"history","topic":"新文化运动","type":"choice","stem":"陈独秀 1915 年在上海创办《青年杂志》，它后来改用什么刊名？","options":["《民报》","《每周评论》","《新潮》","《新青年》"],"answers":[3],"explanation":"《青年杂志》后来改名为《新青年》，成为新文化运动的重要阵地。记住两个刊名指同一刊物。","source":{"label":"中央纪委国家监委《青年杂志》文物专题","url":"https://v.ccdi.gov.cn/2022/03/09/VIDE4QkoAHfSbLQbHjbPpsDL220309.shtml"}},{"id":"a-h06","subject":"history","topic":"马克思主义传播","type":"choice","stem":"1919 年，哪位作者在《新青年》发表《我的马克思主义观》，较为系统地介绍马克思主义？","options":["陈望道","李大钊","胡适","孙中山"],"answers":[1],"explanation":"《我的马克思主义观》为李大钊所作，分两部分在《新青年》刊发。陈望道的代表性贡献是翻译首个完整的《共产党宣言》中文本。","source":{"label":"北京党员教育李大钊史料","url":"https://www.bjcc.gov.cn/article/600093311.html"}},{"id":"b-l01","subject":"logic","topic":"集合关系","type":"choice","stem":"某店所有打折商品都放在特价区，有些特价区商品不提供送货。以下哪种情况与题干不相容？","options":["有一件打折商品未放在特价区","有一件打折商品提供送货","有一件特价区商品没有打折","有一件没打折的商品不提供送货"],"answers":[0],"explanation":"“所有打折商品都在特价区”排除了打折但不在特价区的商品。其余情况在题干给出的集合关系下都可以出现。"},{"id":"b-l02","subject":"logic","topic":"解释与推论","type":"choice","stem":"一栋教学楼把楼层导览牌从走廊尽头搬到楼梯口。改动后，第一次来的人找教室平均用时缩短。以下哪项最能解释这一结果？","options":["有几间教室的门牌字体原本就很大","不同楼层的教室数量不完全一样","访客在进入走廊前就能确认方向，减少了走错路后折返的次数","楼层导览牌原来是蓝色的"],"answers":[2],"explanation":"楼梯口通常是选择走向的地方。提前看到方向能减少折返，正好解释导览牌挪动后时间缩短；其余选项没有解释改动前后的差别。"},{"id":"b-l03","subject":"logic","topic":"集合计数","type":"choice","stem":"十位同事中有八人会使用制图软件，六人会使用统计软件。以下哪种情况可能出现？","options":["三人两种软件都会","四人两种软件都会","七人两种软件都会","四人两种软件都不会"],"answers":[1],"explanation":"至少有 8 + 6 − 10 = 4 人都会，最多有 6 人都会。若恰有 4 人都会，就有 4 人只会制图、2 人只会统计，正好合计 10 人。至少有 8 人会一种，因此两种都不会的最多 2 人。"},{"id":"b-l04","subject":"logic","topic":"充分与必要条件","type":"choice","stem":"一家书店规定，读者只有消费满 100 元且出示会员码，才能兑换赠品。当日赠品已发完时无法兑换。下列哪项一定成立？","options":["只要消费满 100 元，就能兑换赠品","无法兑换赠品的人都消费不足 100 元","当日还有赠品时，每个会员都能兑换","已经成功兑换的人消费满了 100 元，并出示了会员码"],"answers":[3],"explanation":"“只有……才……”给的是必要条件，兑换成功就必然满足消费和会员码条件。即使这两项都满足，赠品发完时也无法兑换。"},{"id":"b-l05","subject":"logic","topic":"逆否推理","type":"choice","stem":"按规则，凡获得终审资格的项目都属于通过初审的项目，凡通过初审的项目都提交了预算表。哪项必然成立？","options":["没有提交预算表的项目未获得终审资格","提交预算表的项目均获得终审资格","未获终审资格的项目一律没有提交预算表","提交预算表的项目均通过初审"],"answers":[0],"explanation":"先串起规则：获得终审资格 → 通过初审 → 提交预算表。再取逆否命题：没有提交预算表 → 未获得终审资格。"},{"id":"b-l06","subject":"logic","topic":"特称与全称","type":"choice","stem":"有人说：“所有开放的阅览室都能预约座位。”如果这个说法为假，以下哪项必然为真？","options":["所有开放的阅览室都无法预约座位","能预约座位的阅览室都未开放","至少有一个开放的阅览室不能预约座位","至少有一个未开放的阅览室可以预约座位"],"answers":[2],"explanation":"要否定“所有开放的都能预约”，只需找出一个开放却不能预约的阅览室。一个反例已足够。"},{"id":"b-l07","subject":"logic","topic":"真假推理","type":"choice","stem":"盒里只有一枚纯色棋子，颜色是红、蓝、黄、绿中的一种。三人分别猜测：甲说“是红色”，乙说“是红色或蓝色”，丙说“是黄色”。如果恰好有两人猜对，棋子是什么颜色？","options":["蓝色","黄色","绿色","红色"],"answers":[3],"explanation":"代入颜色。红色同时满足甲和乙。蓝色只满足乙，黄色只满足丙，绿色三人都猜错。"},{"id":"b-l08","subject":"logic","topic":"集合关系","type":"choice","stem":"所有参加主展的展商都办了长期证。所有临时市集的摊主都没有长期证。已知有些工艺品牌参加了临时市集并担任摊主。哪项必然为真？","options":["所有工艺品牌都参加主展","有些工艺品牌没有参加主展","所有没有长期证的展商都参加临时市集","有些主展展商同时是临时市集摊主"],"answers":[1],"explanation":"临时摊主没有长期证，所以他们不能属于需要长期证的主展展商。题干保证有些工艺品牌是临时摊主，这些品牌没有参加主展。"},{"id":"b-l09","subject":"logic","topic":"条件匹配","type":"choice","stem":"甲、乙、丙、丁依次使用一间录音室，每人使用一次。乙早于甲，丁晚于甲，丙紧接在丁之后。使用顺序是什么？","options":["乙、甲、丁、丙","甲、乙、丁、丙","乙、甲、丙、丁","丁、丙、乙、甲"],"answers":[0],"explanation":"由“乙早于甲”和“丁晚于甲”得到乙 \u003c 甲 \u003c 丁。丙紧接丁，当四个人都排入后，顺序只能是乙、甲、丁、丙。"},{"id":"b-l10","subject":"logic","topic":"集合关系","type":"choice","stem":"某机构所有夜班值班员都参加过应急培训。所有新入职人员都没有参加过该培训。李老师参加过应急培训，但没有排到夜班。由此哪项必然成立？","options":["每个参加过培训的人都排到了夜班","李老师是新入职人员","新入职人员可以属于夜班值班员","李老师不属于新入职人员"],"answers":[3],"explanation":"新入职人员都未参加培训，而李老师参加过培训，所以李老师不属于新入职人员。参加培训只满足了夜班的一项条件，仍可没有夜班安排。"},{"id":"b-l11","subject":"logic","topic":"论证加强","type":"choice","stem":"商场在顾客意见箱旁增设二维码。一个月后收到的意见比之前多。管理人员认为，二维码降低了提交意见的门槛。以下哪项最能支持这个解释？","options":["这个月商场新开了多家热门店铺，到访人数翻倍","二维码牌由一家知名设计公司制作","同一批访客试过两种方式后，扫码提交的平均耗时更短，放弃提交的人也更少","商场给提交意见的顾客发放了优惠券"],"answers":[2],"explanation":"同一批访客的对比直接显示扫码更省时，而且减少了放弃提交。到访人数变化和奖励活动都可能独立导致意见数量增加。"},{"id":"b-m01","subject":"math","topic":"百分比与比值","type":"ratio","stem":"一件展品模型的标价上调 25% 后定为 250 元。上调前与上调后标价之比是多少？","answers":["4:5"],"explanation":"原价算 100 份，新价算 125 份。题目先问原价，再问新价，所以比值是 100∶125 = 4∶5。"},{"id":"b-m02","subject":"math","topic":"最小公倍数","type":"number","stem":"三个提示灯分别每 4、6、9 秒闪一次。现在三个灯同时闪，多少秒后会首次再次同时闪？（填秒数）","answers":["36"],"explanation":"4 = 2²，6 = 2 × 3，9 = 3²。取各质因数所需的最高次数，最小公倍数为 2² × 3² = 36。","unit":"秒"},{"id":"b-m03","subject":"math","topic":"大数与百分比","type":"number","stem":"5 千万的 0.6% 是多少？请用阿拉伯数字填出完整数值。","answers":["300000"],"explanation":"5 千万是 50,000,000，0.6% 是 0.006。把两者相乘，得到 300,000。"},{"id":"b-m04","subject":"math","topic":"比例应用","type":"number","stem":"某印刷厂计划由新设备承担每年 90 万册订单的三分之一。已知每投入 12 万元可获得每年 4 万册的印刷能力，假设产能与设备投入成正比，需投入多少万元？","answers":["90"],"explanation":"计划产能是 90 ÷ 3 = 30 万册。每 1 万册年产能对应投入 12 ÷ 4 = 3 万元，总投入 30 × 3 = 90 万元。","unit":"万元"},{"id":"b-m05","subject":"math","topic":"加权平均","type":"number","stem":"某展馆上午接待 24 个团队，每队平均 35 人。下午接待 16 个团队，每队平均 30 人。全天每个团队平均有多少人？","answers":["33"],"explanation":"上午 24 × 35 = 840 人，下午 16 × 30 = 480 人。把 1,320 人平均到 40 个团队，每个团队平均 33 人。","unit":"人"},{"id":"b-m06","subject":"math","topic":"进一法","type":"number","stem":"要发放 53 支笔，手头已有 7 支。商店只整盒出售，每盒 12 支、16 元。最少需要再花多少钱？（填元数）","answers":["64"],"explanation":"还差 46 支。3 盒只有 36 支，4 盒有 48 支，至少要买 4 盒。4 × 16 = 64 元。","unit":"元"},{"id":"b-m07","subject":"math","topic":"容斥原理","type":"number","stem":"80 人中有 36 人参加篮球活动，45 人参加羽毛球活动，12 人两项都没参加。两项都参加的有多少人？","answers":["13"],"explanation":"至少参加一项的有 80 − 12 = 68 人。36 + 45 = 81，重复计数的人数为 81 − 68 = 13。","unit":"人"},{"id":"b-m08","subject":"math","topic":"算术平均","type":"number","stem":"某人六次练习的平均分是 85。前五次的分数依次为 80、83、85、88、86。第六次得了多少分？","answers":["88"],"explanation":"先用 85 × 6 得出总分 510。前五次加起来是 422，所以第六次是 510 − 422 = 88 分。","unit":"分"},{"id":"b-m09","subject":"math","topic":"倍数关系","type":"number","stem":"甲、乙两组共有 64 人。甲组人数比乙组人数的 3 倍多 4 人。甲组有多少人？","answers":["49"],"explanation":"先把甲组多出的 4 人从总人数拿掉，剩下 60 人等于 4 份，乙组一份是 15 人。甲组是 15 × 3 + 4 = 49 人。","unit":"人"},{"id":"b-h01","subject":"history","topic":"晚清军政与洋务","type":"choice","stem":"1865 年，谁在南京创办了金陵机器制造局？","options":["李鸿章","张之洞","林则徐","袁世凯"],"answers":[0],"explanation":"金陵机器制造局由李鸿章创办，属于洋务派兴办的军事工业。可与曾国藩创办的安庆内军械所一起记忆。","source":{"label":"江苏省档案馆金陵制造局史料","url":"https://www.dajs.gov.cn/art/2016/6/2/art_120_9984.html"}},{"id":"b-h02","subject":"history","topic":"辛亥革命与北洋","type":"choice","stem":"下列与辛亥革命有关的事件，从早到晚排列正确的是哪一项？","options":["清帝退位 → 武昌起义 → 孙中山在南京就任临时大总统","孙中山在南京就任临时大总统 → 清帝退位 → 武昌起义","武昌起义 → 孙中山在南京就任临时大总统 → 清帝退位","武昌起义 → 清帝退位 → 孙中山在南京就任临时大总统"],"answers":[2],"explanation":"武昌起义发生于 1911 年 10 月。孙中山于 1912 年 1 月 1 日在南京就任。随后清帝于 1912 年 2 月 12 日退位。","source":{"label":"全国政协辛亥革命专题","url":"https://www.cppcc.gov.cn/zxww/xinhai100/jlmg/index.shtml"}},{"id":"b-h03","subject":"history","topic":"鸦片战争","type":"choice","stem":"《南京条约》规定清政府将哪一处割让给英国？","options":["澳门半岛","香港岛","台湾岛","九龙半岛界限街以南地区"],"answers":[1],"explanation":"1842 年《南京条约》涉及香港岛。九龙半岛界限街以南地区的割让对应 1860 年的《北京条约》。","source":{"label":"外交部驻香港公署《近代外交史》","url":"https://quiz.hk.ocmfa.gov.cn/chn/dyjjs/ckzl/jxdwj/200611/t20061117_7418813.htm"}},{"id":"b-h04","subject":"history","topic":"抗美援朝","type":"choice","stem":"1950 年中国人民志愿军入朝作战时，担任志愿军司令员兼政治委员的是谁？","options":["叶挺","朱德","陈毅","彭德怀"],"answers":[3],"explanation":"中国人民志愿军于 1950 年 10 月 19 日入朝，彭德怀任志愿军司令员兼政治委员。","source":{"label":"国务院公报抗美援朝七十周年史实","url":"https://www.gov.cn/gbgl/b8c0f36e585e48b6a320b5780aa8c31a/files/393aa1f59e2e4d9dbc43a7de4fd56ebd.pdf#page=6"}},{"id":"b-h05","subject":"history","topic":"新文化运动","type":"choice","stem":"新文化运动期间，有人在《新青年》发表《文学改良刍议》，提倡文学改良和白话文写作。这位作者是谁？","options":["胡适","鲁迅","蔡元培","李大钊"],"answers":[0],"explanation":"胡适于 1917 年在《新青年》发表《文学改良刍议》。提倡白话文是新文化运动在文学方面的表现之一。","source":{"label":"北京大学刊载胡适本人回忆","url":"https://news.pku.edu.cn/info/2831/51781.htm"}},{"id":"b-h06","subject":"history","topic":"马克思主义传播","type":"choice","stem":"1920 年在上海出版的首个《共产党宣言》中文全译本，译者是谁？","options":["李大钊","陈独秀","陈望道","鲁迅"],"answers":[2],"explanation":"陈望道翻译的中文全译本于 1920 年 8 月在上海出版。这个版本使中文读者可以读到《共产党宣言》的全文。","source":{"label":"复旦大学与上海市档案馆展览史料","url":"https://news.fudan.edu.cn/2020/0527/c4a105264/page.htm"}}]</script>
+  <script>"use strict";
+
+const bank = JSON.parse(document.querySelector('#question-bank').textContent);
+const byId = Object.fromEntries(bank.map(question => [question.id, question]));
+const subjects = {
+  logic: { name: '逻辑推理', code: '理', tone: '' },
+  math: { name: '数学应用', code: '数', tone: 'tone-teal' },
+  history: { name: '历史文化', code: '史', tone: 'tone-amber' },
+};
+const forms = {
+  a: { name: '模拟 A 卷', description: '按原卷题型编排的第一套练习' },
+  b: { name: '模拟 B 卷', description: '同样的知识点，换一套题面' },
+  random: { name: '随机组卷', description: '每个题位从 A、B 卷中抽一题' },
+};
+const views = { home: '学习台', study: '原卷学习', exam: '模拟考试', wrong: '错题库', drill: '分科练习', retry: '错题验收', result: '答卷与解析' };
+const letters = 'ABCD';
+const storageKey = 'fushi-practice-v1';
+const examMinutes = 25;
+const masteryTarget = 2;
+const originalIds = bank.filter(question => question.id.startsWith('o-')).map(question => question.id);
+const formIds = Object.fromEntries(['a', 'b'].map(form => [form, bank.filter(question => question.id.startsWith(`${form}-`)).map(question => question.id)]));
+const main = document.querySelector('#main');
+const dialog = document.querySelector('#confirmation');
+let storageOkay = true;
+let state;
+try {
+  state = JSON.parse(localStorage.getItem(storageKey));
+} catch {
+  state = null;
+}
+if (!state || state.version !== 1) {
+  state = { version: 1, learned: {}, mistakes: {}, records: [], sessions: {}, view: 'home', form: 'a' };
+}
+let openExam = state.view === 'exam' && Boolean(state.sessions.exam);
+let wrongFilter = 'pending';
+let solutionFilter = 'all';
+let confirmAction = null;
+
+function save() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(state));
+    storageOkay = true;
+  } catch {
+    storageOkay = false;
+  }
+  document.querySelector('#save-status').toggleAttribute('data-failed', !storageOkay);
+  document.querySelector('#save-status-label').textContent = storageOkay ? '本机保存' : '进度仅在本次打开时保留';
+  document.querySelector('#side-save-status').textContent = storageOkay ? '进度保存在当前浏览器' : '浏览器未能保存进度';
+}
+
+function esc(value) {
+  return String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
+}
+
+function answerText(question, answer) {
+  if (answer === undefined || answer === '') return '未作答';
+  return question.type === 'choice' ? `${letters[answer]}. ${question.options[answer]}` : String(answer);
+}
+
+function referenceText(question) {
+  return question.answers.map(answer => answerText(question, answer)).join(' / ');
+}
+
+function decimal(value) {
+  const cleaned = value.replace(/，/g, ',');
+  const format = /^[+\-]?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$|^[+\-]?\.\d+$/;
+  return format.test(cleaned) ? Number(cleaned.replaceAll(',', '')) : NaN;
+}
+
+function numericValue(value, question) {
+  let normalized = String(value).normalize('NFKC').trim().replace(/−/g, '-');
+  if (question.type === 'ratio') {
+    const parts = normalized.split(/[:/比∶]/);
+    if (parts.length === 2) return decimal(parts[0].trim()) / decimal(parts[1].trim());
+    if (normalized.endsWith('%')) return decimal(normalized.slice(0, -1).trim()) / 100;
+    return decimal(normalized);
+  }
+  if (question.unit && normalized.endsWith(question.unit)) normalized = normalized.slice(0, -question.unit.length).trim();
+  return decimal(normalized);
+}
+
+function isCorrect(question, value) {
+  if (value === undefined || value === '') return false;
+  if (question.type === 'choice') return question.answers.includes(value);
+  const input = numericValue(value, question);
+  return Number.isFinite(input) && question.answers.some(answer => {
+    const expected = numericValue(answer, question);
+    return Math.abs(expected - input) <= Math.max(1e-9, Math.abs(expected) * Number.EPSILON * 4);
+  });
+}
+
+function hasAnswer(value) {
+  return value !== undefined && String(value).trim() !== '';
+}
+
+function pendingIds() {
+  return Object.keys(state.mistakes).filter(id => byId[id] && !state.mistakes[id].masteredAt)
+    .sort((a, b) => state.mistakes[b].lastWrong - state.mistakes[a].lastWrong);
+}
+
+function questionsLearned() {
+  return originalIds.filter(id => state.learned[id]).length;
+}
+
+function createSession(kind, ids, label, form) {
+  return { id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, kind, label, ids, form, index: 0, responses: {}, checked: {}, revealed: {}, started: Date.now() };
+}
+
+function ensureStudy() {
+  if (state.sessions.study) return;
+  state.sessions.study = createSession('study', originalIds, views.study);
+  const first = originalIds.findIndex(id => !state.learned[id]);
+  state.sessions.study.index = Math.max(0, first);
+}
+
+function grade(question, value, kind, now = Date.now()) {
+  const correct = isCorrect(question, value);
+  if (correct && question.id.startsWith('o-')) state.learned[question.id] = true;
+  if (!correct) {
+    const previous = state.mistakes[question.id];
+    state.mistakes[question.id] = { wrong: (previous?.wrong || 0) + 1, streak: 0, lastWrong: now, lastAnswer: value ?? '', masteredAt: null };
+  } else if (kind === 'retry') {
+    const item = state.mistakes[question.id];
+    if (item && !item.masteredAt) {
+      item.streak += 1;
+      if (item.streak >= masteryTarget) item.masteredAt = now;
+    }
+  }
+  return correct;
+}
+
+function currentSession() {
+  return state.sessions[state.view];
+}
+
+function selectedQuestion(session = currentSession()) {
+  return session && byId[session.ids[session.index]];
+}
+
+function getFormIds(form) {
+  if (form !== 'random') return formIds[form];
+  if (!state.randomIds) state.randomIds = formIds.a.map((id, index) => Math.random() < .5 ? id : formIds.b[index]);
+  return state.randomIds;
+}
+
+function startExam() {
+  const form = state.form;
+  const session = createSession('exam', getFormIds(form), forms[form].name, form);
+  if (form === 'random') delete state.randomIds;
+  session.deadline = session.started + 60_000 * examMinutes;
+  state.sessions.exam = session;
+  openExam = true;
+  go('exam');
+}
+
+function openPractice(kind, ids, label) {
+  if (!ids.length) return;
+  state.sessions[kind] = createSession(kind, ids, label);
+  go(kind);
+}
+
+function finishSession(kind, display = true) {
+  const session = state.sessions[kind];
+  if (!session) return;
+  const now = Date.now();
+  if (kind === 'exam') {
+    for (const id of session.ids) session.checked[id] = grade(byId[id], session.responses[id], kind, now);
+    openExam = false;
+  }
+  const result = {
+    id: session.id, kind, label: session.label, form: session.form, ids: session.ids, responses: session.responses,
+    checked: session.checked, finished: now, elapsed: Math.max(0, Math.min(now, session.deadline ?? now) - session.started),
+  };
+  state.records.unshift(result);
+  state.records.splice(30);
+  delete state.sessions[kind];
+  if (display) {
+    state.resultId = result.id;
+    solutionFilter = 'all';
+    go('result');
+  } else {
+    save();
+  }
+}
+
+function button(label, data, style = '') {
+  return `<button class="btn ${style}" type="button" ${data}>${label}</button>`;
+}
+
+function heading(title, description, extra = '') {
+  return `<div class="page-heading row-between"><div><h1 id="view-title" tabindex="-1">${title}</h1><p>${description}</p></div>${extra}</div>`;
+}
+
+function pill(label, tone = '') {
+  return `<span class="pill ${tone}">${label}</span>`;
+}
+
+function dashboard() {
+  const learned = questionsLearned();
+  const pending = pendingIds().length;
+  const resume = state.sessions.exam;
+  const lastExam = state.records.find(record => record.kind === 'exam');
+  const cards = [
+    ['study', '▤', '', '原卷学习', '逐题作答，查看参考答案和讲解。', `已学 ${learned} / ${originalIds.length} 题`],
+    ['exam', '◷', 'tone-teal', '模拟考试', '限时作答，交卷后核对答卷。', resume ? '有一份答卷可继续' : lastExam ? `上次 ${score(lastExam).points} 分` : 'A、B 两卷 · 可随机组卷'],
+    ['wrong', '↺', 'tone-rose', '错题库', '集中重练，连续答对两轮即通过。', `${pending} 道待验收`],
+  ];
+  return `<section class="hero">
+    <div><h1 id="view-title" tabindex="-1">复试刷题台</h1><p>先把原卷学会，再用模拟卷检验。<br>答错的题，集中练到会为止。</p>
+      ${button(`${learned ? '继续学原卷' : '开始学原卷'} <span aria-hidden="true">→</span>`, 'data-nav="study"')}
+    </div>
+    <div class="hero-progress" style="--progress:${100 * learned / originalIds.length}" aria-label="原卷已学 ${learned} 道，共 ${originalIds.length} 道">
+      <div class="ring-center" aria-hidden="true"><strong>${learned}<small> / ${originalIds.length}</small></strong><span>原卷已学</span></div>
+    </div></section>
+    <section class="dashboard-section" aria-labelledby="learning-title">
+      <div class="section-title"><h2 id="learning-title">学习流程</h2></div>
+      <div class="activity-grid">${cards.map(([route, icon, tint, title, desc, detail]) => `<button class="activity-card" data-nav="${route}">
+        <span class="tile-icon ${tint}" aria-hidden="true">${icon}</span><div><h3>${title}</h3><p>${desc}</p></div>
+        <span class="activity-meta">${detail}<b aria-hidden="true">→</b></span></button>`).join('')}</div>
+    </section>
+    <section class="dashboard-section" aria-labelledby="drill-title">
+      <div class="section-title"><h2 id="drill-title">分科练习</h2><p>每轮 10 题，答完即看解析</p></div>
+      <div class="subjects-grid">${Object.entries(subjects).map(([id, subject]) => `<button class="subject-card" data-action="start-drill" data-value="${id}">
+        <span class="tile-icon ${subject.tone}" aria-hidden="true">${subject.code}</span><span><strong>${subject.name}</strong><small>${bank.filter(question => question.subject === id).length} 题可抽练</small></span><span class="arrow" aria-hidden="true">→</span>
+      </button>`).join('')}</div>
+    </section>`;
+}
+
+function examSetup() {
+  const active = state.sessions.exam;
+  const saved = state.records.filter(record => record.kind === 'exam');
+  return heading('模拟考试', '限时练习，交卷后查看分数、完整答卷和逐题解析。') +
+    (active ? `<div class="resume-box row-between"><div><strong>${esc(active.label)}进行中</strong><p class="muted">已答 ${Object.values(active.responses).filter(hasAnswer).length} / ${active.ids.length} 题 · 计时持续</p></div>${button('继续答题', 'data-action="resume-exam"')}</div>` : '') +
+    `<section class="surface exam-setup" aria-labelledby="setup-title"><h2 id="setup-title">选择试卷</h2>
+    <div class="information">${pill('26 题', 'pill-purple')}${pill(`${examMinutes} 分钟`)}${pill('逻辑 11 · 数学 9 · 历史 6')}</div>
+    <form id="exam-form" class="forms-grid" aria-label="试卷">${Object.entries(forms).map(([id, form]) => `<label class="form-card"><input type="radio" name="form" value="${id}" ${state.form === id ? 'checked' : ''}><span><strong>${form.name}</strong><small>${form.description}</small></span></label>`).join('')}</form>
+    <div class="controls">${button('开始考试', 'data-action="start-exam"')}${button('打印空白试卷', 'data-action="print-blank"', 'btn-secondary')}</div>
+    <p class="muted">每题等权。时间到会自动交卷，漏答题也会进入错题库。</p></section>` +
+    (saved.length ? `<section class="history-section" aria-labelledby="history-title"><div class="section-title"><h2 id="history-title">考试记录</h2></div>
+      <ul class="list">${saved.map(record => `<li class="list-entry"><div><strong>${esc(record.label)} · ${score(record).points} 分</strong><p class="muted">${dateLabel(record.finished)} · 答对 ${score(record).correct} / ${record.ids.length} 题</p></div>${button('查看答卷', `data-action="open-result" data-value="${esc(record.id)}"`, 'btn-secondary')}</li>`).join('')}</ul></section>` : '');
+}
+
+function dateLabel(timestamp) {
+  return new Intl.DateTimeFormat('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Shanghai' }).format(timestamp);
+}
+
+function tabs(filters, current, action) {
+  return `<div class="tabs">${filters.map(([id, label]) => `<button data-action="${action}" data-value="${id}" aria-pressed="${current === id}">${label}</button>`).join('')}</div>`;
+}
+
+function wrongBook() {
+  const pending = pendingIds();
+  const mastered = Object.keys(state.mistakes).filter(id => byId[id] && state.mistakes[id].masteredAt)
+    .sort((a, b) => state.mistakes[b].masteredAt - state.mistakes[a].masteredAt);
+  const pendingSet = new Set(pending);
+  const visible = wrongFilter === 'pending' ? pending : wrongFilter === 'mastered' ? mastered : [...pending, ...mastered];
+  const active = state.sessions.retry;
+  return heading('错题库', '答错自动收录。每题在两轮验收中连续答对即通过，答错会重新累计。') +
+    `<div class="wrong-top row-between">${tabs([['pending', `待验收 ${pending.length}`], ['mastered', `已通过 ${mastered.length}`], ['all', '全部']], wrongFilter, 'wrong-filter')}
+      <div class="row-between">${active ? button('继续本轮', 'data-action="resume-retry"', 'btn-secondary') : ''}${button('开始验收', `data-action="start-retry" ${pending.length ? '' : 'disabled'}`)}</div></div>` +
+    (visible.length ? `<div class="wrong-list">${visible.map(id => {
+      const question = byId[id];
+      const item = state.mistakes[id];
+      const needsCheck = pendingSet.has(id);
+      return `<article class="surface wrong-item"><div class="q-meta">${pill(subjects[question.subject].name, 'pill-purple')}${pill(esc(question.topic))}${pill(sourceLabel(id))}</div>
+        <h3>${esc(question.stem)}</h3><div class="controls"><span class="muted">答错 ${item.wrong} 次 · ${needsCheck ? `验收 ${item.streak} / ${masteryTarget}` : '已通过验收'}</span>
+        ${button(needsCheck ? '重练本题' : '再练一次', `data-action="retry-one" data-value="${id}"`, 'btn-secondary push')}</div>
+        <details><summary>回看上次错误与解析</summary>${feedback(question, item.lastAnswer, false)}</details></article>`;
+    }).join('')}</div>` : `<section class="surface empty"><strong>${wrongFilter === 'mastered' ? '还没有通过验收的题' : '当前没有待验收的题'}</strong>
+      <p class="muted">${wrongFilter === 'mastered' ? '在错题验收中连续答对两轮，题目会显示在这里。' : pending.length || mastered.length ? '已通过的错题仍可在记录中回看。' : '练习或模拟考试答错的题会自动收录到这里。'}</p>
+      ${!pending.length && !mastered.length ? `<div class="controls" style="justify-content:center">${button('去学原卷', 'data-nav="study"', 'btn-secondary')}</div>` : ''}</section>`);
+}
+
+function sourceLabel(id) {
+  return id.startsWith('o-') ? '原卷' : id.startsWith('a-') ? '模拟 A 卷' : '模拟 B 卷';
+}
+
+function feedback(question, value, result) {
+  const verdict = result === true ? '回答正确' : result === false ? hasAnswer(value) ? '回答错误' : '未作答' : '参考解析';
+  const style = result === true ? 'is-correct' : result === false ? 'is-wrong' : '';
+  const references = (question.sources || (question.source ? [question.source] : []))
+    .filter(source => /^https:\/\//.test(source.url));
+  return `<section class="feedback ${style}" data-role="feedback" tabindex="-1"><strong>${verdict} · 参考答案 ${esc(referenceText(question))}</strong>
+    ${result !== undefined ? `<p>你的答案 ${esc(answerText(question, value))}</p>` : ''}
+    <p><b>解析</b> ${esc(question.explanation)}</p>
+    ${question.note ? `<p class="remark">${esc(question.note)}</p>` : ''}
+    ${references.length ? `<div class="source-links">${references.map(source => `<a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${esc(source.label)} ↗</a>`).join('')}</div>` : ''}</section>`;
+}
+
+function gridStatus(session, id) {
+  if (session.kind === 'exam') return hasAnswer(session.responses[id]) ? '已答' : '未答';
+  if (session.checked[id] === false) return '做错';
+  if (session.kind === 'study' && state.learned[id]) return '已学';
+  if (session.checked[id] === true) return '正确';
+  if (session.revealed[id]) return '已看解析';
+  return '未答';
+}
+
+function boardProgress(session) {
+  if (session.kind === 'study') return `已学 ${questionsLearned()} / ${session.ids.length} 题`;
+  if (session.kind === 'exam') return `已答 ${Object.values(session.responses).filter(hasAnswer).length} / ${session.ids.length} 题`;
+  return `已完成 ${Object.keys(session.checked).length} / ${session.ids.length} 题`;
+}
+
+function answerGrid(session) {
+  const entries = session.ids.map((id, index) => ({ id, index }));
+  return `<aside id="answer-grid" class="surface answer-board" aria-labelledby="board-title"><h2 id="board-title">${session.kind === 'exam' ? '答题卡' : '题目导航'}</h2>
+    <p class="board-meta muted" id="board-progress">${boardProgress(session)}</p>
+    ${Object.entries(subjects).map(([key, subject]) => {
+      const rows = entries.filter(({ id }) => byId[id].subject === key);
+      if (!rows.length) return '';
+      return `<h3>${subject.name}</h3><div class="answer-grid">${rows.map(({ id, index }) => {
+        const status = gridStatus(session, id);
+        return `<button data-action="jump" data-value="${index}" data-status="${status}" aria-label="第 ${index + 1} 题，${status}" ${index === session.index ? 'aria-current="step"' : ''}>${index + 1}</button>`;
+      }).join('')}</div>`;
+    }).join('')}
+    ${session.kind === 'exam' ? button('交卷', 'data-action="submit-exam"') : ''}</aside>`;
+}
+
+function answerInput(question, value, checked, revealed) {
+  if (question.type === 'choice') {
+    return `<div class="options" role="group" aria-label="选项">${question.options.map((option, index) => {
+      const isAnswer = revealed && question.answers.includes(index);
+      const isMiss = revealed && checked === false && value === index && !isAnswer;
+      return `<button class="option ${isAnswer ? 'is-correct' : isMiss ? 'is-wrong' : ''}" type="button" data-action="choice" data-value="${index}" aria-pressed="${value === index}" ${revealed ? 'disabled' : ''}>
+        <span class="option-key">${letters[index]}</span><span>${esc(option)}</span></button>`;
+    }).join('')}</div>`;
+  }
+  const ratio = question.type === 'ratio';
+  return `<div class="writing"><label for="numeric-answer">填写${ratio ? '比值' : '答案'}</label>
+    <input id="numeric-answer" type="text" ${ratio ? '' : 'inputmode="decimal"'} maxlength="64" autocomplete="off" spellcheck="false" value="${esc(value)}" aria-describedby="number-hint" ${revealed ? 'readonly' : ''}>
+    <small id="number-hint" class="muted">${ratio ? '可用冒号、分数或小数表示比值。' : `请输入阿拉伯数字${question.unit ? `，单位为${esc(question.unit)}` : ''}。`}</small></div>`;
+}
+
+function runner(session) {
+  const { kind, index, ids } = session;
+  const question = selectedQuestion(session);
+  const value = session.responses[question.id];
+  const checked = session.checked[question.id];
+  const revealed = checked !== undefined || Boolean(session.revealed[question.id]);
+  const study = kind === 'study';
+  const exam = kind === 'exam';
+  const last = index === ids.length - 1;
+  const allChecked = Object.keys(session.checked).length === ids.length;
+  const clock = exam ? `<div class="row-between"><button class="plain" data-action="leave-exam">暂回试卷页</button><span class="clock" id="exam-clock" aria-label="剩余时间"></span></div>` : '';
+  const desc = study ? '先试着作答，也可以直接查看参考答案。' : exam ? '作答会自动保存，交卷后可看答案。' : kind === 'retry' ? '每题本轮只验收一次，提交后查看解析。' : '逐题作答，提交后看讲解。';
+  return heading(esc(session.label), desc, clock) + `<div class="runner"><article class="surface question-card" data-question-id="${question.id}">
+    <div class="q-meta">${pill(subjects[question.subject].name, 'pill-purple')}${!exam ? pill(esc(question.topic)) : ''}${pill(question.type === 'choice' ? '单选' : '填空')}
+      ${study && state.learned[question.id] ? pill('已学', 'pill-green') : ''}<span class="q-counter">${index + 1} / ${ids.length}</span></div>
+    <h2 class="stem" tabindex="-1" id="question-heading">${esc(question.stem)}</h2>${answerInput(question, value, checked, revealed)}
+    <p class="validation" role="status" id="question-error"></p>
+    ${!exam && !revealed ? `<div class="controls">${button('提交答案', 'data-action="check"')}${study ? button('查看答案', 'data-action="reveal"', 'btn-secondary') : ''}</div>` : ''}
+    ${revealed ? feedback(question, value, checked) : ''}
+    ${revealed && study ? `<div class="controls">${!state.learned[question.id] ? button('标记已学', 'data-action="learned"') : ''}${button('重练本题', 'data-action="reset-study"', 'btn-secondary')}</div>` : ''}
+    ${revealed && kind === 'retry' ? `<p class="q-help">${state.mistakes[question.id].masteredAt ? '已通过这道题的验收。' : `当前验收 ${state.mistakes[question.id].streak} / ${masteryTarget}`} </p>` : ''}
+    <div class="controls controls-separated">${button('上一题', `data-action="prev" ${index ? '' : 'disabled'}`, 'btn-secondary')}
+      ${(!exam && !study && allChecked) ? button('完成本轮', 'data-action="finish-practice"', 'push') : ''}
+      ${!last ? button('下一题', 'data-action="next"', 'btn-secondary push') : ''}
+      ${(study && last) ? button('返回学习台', 'data-nav="home"', 'btn-secondary push') : ''}
+      ${(!exam && !study && last && !allChecked && (revealed || ids.length > 1)) ? button('前往未作答题', 'data-action="jump-unchecked"', 'btn-secondary push') : ''}
+      ${(exam && last) ? button('交卷', 'data-action="submit-exam"', 'push') : ''}
+    </div></article>${answerGrid(session)}</div>`;
+}
+
+function score(record) {
+  const correct = record.ids.filter(id => record.checked[id] === true).length;
+  const answered = record.ids.filter(id => hasAnswer(record.responses[id])).length;
+  return { correct, answered, points: Math.round(100 * correct / record.ids.length) };
+}
+
+function resultView(record) {
+  const totals = score(record);
+  const exam = record.kind === 'exam';
+  const retry = record.kind === 'retry';
+  const description = exam ? '交卷完成。可核对每道题的作答、参考答案和解析。' : '本轮完成。可回看作答和逐题解析。';
+  const summary = Object.entries(subjects).map(([key, subject]) => {
+    const ids = record.ids.filter(id => byId[id].subject === key);
+    return ids.length ? pill(`${subject.name} ${ids.filter(id => record.checked[id]).length} / ${ids.length}`) : '';
+  }).join('');
+  const wrongCount = record.ids.length - totals.correct;
+  const unanswered = record.ids.length - totals.answered;
+  return heading(exam ? '答卷与解析' : '练习结果', description) +
+    `<section id="exam-result" class="surface result-overview" aria-label="成绩"><div class="score"><strong>${totals.points}</strong><span>分 / 100</span></div><div>
+      <h2>${esc(record.label)}</h2><p class="muted">答对 ${totals.correct} / ${record.ids.length} 题 · ${wrongCount - unanswered} 道答错${unanswered ? ` · ${unanswered} 道漏答` : ''} · 用时 ${elapsedLabel(record.elapsed)}</p>
+      <div class="subject-results">${summary}</div>
+      <div class="controls">${button('查看参考答案与解析', 'data-action="show-solutions"')}
+        ${exam ? button('打印答卷与解析', 'data-action="print-result"', 'btn-secondary') : ''}
+        ${button(retry || wrongCount ? '返回错题库' : '返回学习台', retry || wrongCount ? 'data-nav="wrong"' : 'data-nav="home"', 'btn-secondary')}
+        ${exam ? button('返回模拟考试', 'data-nav="exam"', 'btn-secondary') : ''}</div>
+    </div></section>
+    <section id="solution-list" class="review" tabindex="-1" aria-labelledby="solution-title">
+      <div class="section-title"><h2 id="solution-title">逐题解析</h2>${tabs([['all', '全部'], ['wrong', '答错与漏答']], solutionFilter, 'solution-filter')}</div>
+      <div class="list">${record.ids.map((id, index) => {
+        const checked = record.checked[id];
+        if (solutionFilter === 'wrong' && checked === true) return '';
+        const question = byId[id];
+        const value = record.responses[id];
+        return `<details class="surface solution"><summary>${pill(!hasAnswer(value) ? '未作答' : checked ? '正确' : '做错', checked ? 'pill-green' : 'pill-red')}第 ${index + 1} 题 · ${subjects[question.subject].name} · ${esc(question.topic)}</summary>
+          <p>${esc(question.stem)}</p>${question.options ? `<ol class="answer-options" type="A">${question.options.map((option, index) => `<li class="${question.answers.includes(index) ? 'correct' : ''}">${esc(option)}</li>`).join('')}</ol>` : ''}
+          ${feedback(question, value, checked)}</details>`;
+      }).join('') || '<p class="surface empty">本轮没有答错或漏答的题。</p>'}</div></section>`;
+}
+
+function clockLabel(seconds) {
+  return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+function elapsedLabel(milliseconds) {
+  const seconds = Math.floor(milliseconds / 1000);
+  return `${Math.floor(seconds / 60)} 分 ${seconds % 60} 秒`;
+}
+
+function currentRecord() {
+  return state.records.find(record => record.id === state.resultId);
+}
+
+function updateClock() {
+  const session = state.sessions.exam;
+  if (!session) return;
+  const seconds = Math.max(0, Math.ceil((session.deadline - Date.now()) / 1000));
+  const clock = document.querySelector('#exam-clock');
+  if (clock) {
+    clock.textContent = `◷ ${clockLabel(seconds)}`;
+    clock.toggleAttribute('data-urgent', seconds < 120);
+  }
+  if (!seconds) {
+    if (dialog.open) dialog.close();
+    const display = state.view === 'exam';
+    finishSession('exam', display);
+    if (!display) render();
+  }
+}
+
+function render(focusSelector, pageChange = false) {
+  if (state.view === 'study') ensureStudy();
+  const session = currentSession();
+  const record = currentRecord();
+  const view = state.view;
+  if (view === 'home') main.innerHTML = dashboard();
+  else if (view === 'wrong') main.innerHTML = wrongBook();
+  else if (view === 'exam' && (!openExam || !session)) main.innerHTML = examSetup();
+  else if (view === 'result' && record) main.innerHTML = resultView(record);
+  else if (session) main.innerHTML = runner(session);
+  else {
+    state.view = 'home';
+    return render(focusSelector, pageChange);
+  }
+  const active = view === 'result' ? record.kind === 'exam' ? 'exam' : record.kind === 'retry' ? 'wrong' : 'home'
+    : view === 'drill' ? 'home' : view === 'retry' ? 'wrong' : view;
+  for (const control of document.querySelectorAll('.menu [data-nav]')) {
+    if (control.dataset.nav === active) control.setAttribute('aria-current', 'page');
+    else control.removeAttribute('aria-current');
+  }
+  document.querySelector('#breadcrumb').textContent = views[view];
+  document.querySelector('#wrong-count').textContent = pendingIds().length || '';
+  if (pageChange) window.scrollTo(0, 0);
+  if (focusSelector) main.querySelector(focusSelector)?.focus({ preventScroll: true });
+  save();
+}
+
+function go(view) {
+  state.view = view;
+  render('#view-title', true);
+  updateClock();
+}
+
+function jump(index) {
+  const session = currentSession();
+  if (!session || !session.ids[index]) return;
+  session.index = index;
+  render('#question-heading');
+  if (document.querySelector('#question-heading').getBoundingClientRect().top < 100) window.scrollTo(0, 0);
+  updateClock();
+}
+
+function confirm(title, explanation, label, callback) {
+  confirmAction = callback;
+  dialog.innerHTML = `<h2 id="dialog-title">${title}</h2><p>${explanation}</p><div class="controls">
+    ${button('取消', 'data-action="cancel-confirm" autofocus', 'btn-secondary')}${button(label, 'data-action="confirm-submit"')}
+    </div>`;
+  dialog.showModal();
+}
+
+function printSheet(ids, label, record = null) {
+  const sheet = document.querySelector('#print-sheet');
+  const totals = record ? score(record) : null;
+  sheet.innerHTML = `<h1>${esc(label)} · ${record ? '答卷与参考解析' : '空白试卷'}</h1>
+    <p>${record ? `得分 ${totals.points} / 100 · 答对 ${totals.correct} / ${ids.length} · 用时 ${elapsedLabel(record.elapsed)}` : `姓名 ____________________　组卷 ${ids.length} 题　建议用时 ${examMinutes} 分钟`}</p>
+    ${Object.entries(subjects).map(([key, subject]) => `<h2 class="print-section">${subject.name}</h2>${ids.map((id, index) => {
+      const question = byId[id];
+      if (question.subject !== key) return '';
+      return `<article class="print-question"><p><b>${index + 1}. </b>${esc(question.stem)}</p>
+        ${question.options ? `<p>${question.options.map((option, index) => `${letters[index]}. ${esc(option)}`).join('　　')}</p>` : record ? '' : '<p>答案 ____________________</p>'}
+        ${record ? `<p>作答 ${esc(answerText(question, record.responses[id]))}　${record.checked[id] ? '正确' : '未得分'}</p><p><b>参考答案</b> ${esc(referenceText(question))}</p><p><b>解析</b> ${esc(question.explanation)}</p>${question.note ? `<p>${esc(question.note)}</p>` : ''}` : ''}</article>`;
+    }).join('')}`).join('')}
+    ${record ? '' : `<h2 class="print-section">空白答题卡</h2><table class="print-table"><thead><tr><th>题号</th><th>答案</th><th>题号</th><th>答案</th></tr></thead><tbody>
+      ${Array.from({ length: Math.ceil(ids.length / 2) }, (_, index) => `<tr><th scope="row">${index + 1}</th><td>&nbsp;</td><th scope="row">${index + 1 + Math.ceil(ids.length / 2)}</th><td>&nbsp;</td></tr>`).join('')}</tbody></table>`}`;
+  window.print();
+}
+
+function validateAnswer(session, question) {
+  const value = session.responses[question.id];
+  const error = document.querySelector('#question-error');
+  if (!hasAnswer(value)) {
+    error.textContent = question.type === 'choice' ? '请先选择一个答案。' : '请先填写答案。';
+    return false;
+  }
+  if (question.type !== 'choice' && !Number.isFinite(numericValue(value, question))) {
+    error.textContent = question.type === 'ratio' ? '请输入可识别的比值。' : '请输入有效的阿拉伯数字。';
+    return false;
+  }
+  return true;
+}
+
+function formatSessionAnswer(event) {
+  const session = currentSession();
+  const question = selectedQuestion(session);
+  if (!question || session.checked[question.id] !== undefined || session.revealed[question.id]) return;
+  session.responses[question.id] = event.target.value.trim();
+  const error = document.querySelector('#question-error');
+  if (error) error.textContent = '';
+  if (session.kind === 'exam') {
+    const item = document.querySelector(`#answer-grid [data-value="${session.index}"]`);
+    const status = gridStatus(session, question.id);
+    item.dataset.status = status;
+    item.setAttribute('aria-label', `第 ${session.index + 1} 题，${status}`);
+    document.querySelector('#board-progress').textContent = boardProgress(session);
+  }
+  save();
+}
+
+function startDrill(subject) {
+  const label = `${subjects[subject].name}练习`;
+  if (state.sessions.drill?.label === label) {
+    go('drill');
+    return;
+  }
+  const ids = bank.filter(question => question.subject === subject).map(question => question.id);
+  for (let index = ids.length - 1; index > 0; index -= 1) {
+    const swap = Math.floor(Math.random() * (index + 1));
+    [ids[index], ids[swap]] = [ids[swap], ids[index]];
+  }
+  openPractice('drill', ids.slice(0, 10), label);
+}
+
+document.addEventListener('input', event => {
+  if (event.target.id === 'numeric-answer') formatSessionAnswer(event);
+});
+document.addEventListener('change', event => {
+  if (event.target.name === 'form' && Object.hasOwn(forms, event.target.value)) {
+    state.form = event.target.value;
+    save();
+  }
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Enter' && !event.isComposing && event.target.id === 'numeric-answer' && state.view !== 'exam') {
+    main.querySelector('[data-action="check"]')?.click();
+  }
+});
+
+document.addEventListener('click', event => {
+  const control = event.target.closest('button[data-nav], button[data-action]');
+  if (!control || control.disabled) return;
+  if (control.dataset.nav) {
+    if (control.dataset.nav === 'exam') openExam = Boolean(state.sessions.exam);
+    go(control.dataset.nav);
+    return;
+  }
+  const { action, value } = control.dataset;
+  const session = currentSession();
+  const question = selectedQuestion(session);
+  switch (action) {
+    case 'choice':
+      session.responses[question.id] = Number(value);
+      render(`[data-action="choice"][data-value="${value}"]`);
+      updateClock();
+      break;
+    case 'check':
+      if (!validateAnswer(session, question)) break;
+      session.checked[question.id] = grade(question, session.responses[question.id], session.kind);
+      render('[data-role="feedback"]');
+      break;
+    case 'reveal':
+      session.revealed[question.id] = true;
+      render('[data-role="feedback"]');
+      break;
+    case 'learned':
+      state.learned[question.id] = true;
+      render('[data-action="next"]');
+      break;
+    case 'reset-study':
+      delete session.responses[question.id];
+      delete session.checked[question.id];
+      delete session.revealed[question.id];
+      render('#question-heading');
+      break;
+    case 'prev': jump(session.index - 1); break;
+    case 'next': jump(session.index + 1); break;
+    case 'jump': jump(Number(value)); break;
+    case 'jump-unchecked': jump(session.ids.findIndex(id => session.checked[id] === undefined)); break;
+    case 'start-exam':
+      if (state.sessions.exam) confirm('开始新考试？', '当前进行中的答卷会被这份新试卷替换。', '开始新考试', startExam);
+      else startExam();
+      break;
+    case 'resume-exam': openExam = true; go('exam'); break;
+    case 'leave-exam': openExam = false; go('exam'); break;
+    case 'submit-exam': {
+      const blank = session.ids.length - Object.values(session.responses).filter(hasAnswer).length;
+      confirm('确认交卷？', blank ? `还有 ${blank} 道题未作答，交卷后会一并进入错题库。` : '交卷会结束计时，并显示得分和解析。', '确认交卷', () => finishSession('exam'));
+      break;
+    }
+    case 'confirm-submit': {
+      const callback = confirmAction;
+      confirmAction = null;
+      dialog.close();
+      callback?.();
+      break;
+    }
+    case 'cancel-confirm': confirmAction = null; dialog.close(); break;
+    case 'start-drill': startDrill(value); break;
+    case 'start-retry': openPractice('retry', pendingIds(), '错题验收'); break;
+    case 'retry-one': openPractice('retry', [value], '错题验收'); break;
+    case 'resume-retry': go('retry'); break;
+    case 'finish-practice': finishSession(session.kind); break;
+    case 'wrong-filter': wrongFilter = value; render(`[data-action="wrong-filter"][data-value="${value}"]`); break;
+    case 'solution-filter': solutionFilter = value; render(`[data-action="solution-filter"][data-value="${value}"]`); break;
+    case 'open-result': state.resultId = value; solutionFilter = 'all'; go('result'); break;
+    case 'show-solutions': {
+      const list = document.querySelector('#solution-list');
+      list.querySelector('details')?.setAttribute('open', '');
+      list.focus({ preventScroll: true });
+      list.scrollIntoView({ block: 'start' });
+      break;
+    }
+    case 'print-blank': {
+      const form = state.form;
+      const ids = getFormIds(form);
+      save();
+      printSheet(ids, forms[form].name);
+      break;
+    }
+    case 'print-result': {
+      const record = currentRecord();
+      printSheet(record.ids, record.label, record);
+      break;
+    }
+  }
+});
+
+render();
+updateClock();
+setInterval(updateClock, 1000);
+</script>
+</body>
+</html>
